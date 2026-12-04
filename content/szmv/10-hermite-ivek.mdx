@@ -1,0 +1,176 @@
+---
+cim: Hermite-ívek és csatlakoztatásuk
+osszefoglalo: "Polinomiális görbe pontokon és érintővektorokkal adott paraméterértékeknél: minden feltétel egy egyenlet, a fokszám a feltételek száma mínusz egy. MATLAB-ban syms és solve, a gyakorlófeladatok 5–9. feladata megoldással, és két ív C¹-folytonos csatlakoztatása."
+kulcsszavak: [Hermite-ív, interpolációs görbe, polinomiális görbe, paraméterérték, érintővektor, feltétel, lineáris egyenletrendszer, syms, solve, fplot, quiver, C0 folytonosság, C1 folytonosság, csatlakoztatás, MATLAB]
+forras: SzMV gyakorlófeladatok (2026) 5–9. · hermite4p.m · hermite2p2e.m · hermite_ivek_csatlakoztatasa.m
+---
+
+Az [első félévben](/szmv/parameteres-gorbek#pontokra-illesztett-gorbe-hermite-iv) a görbe csak **pontokon** ment át adott paraméterértékeknél. Most **érintővektorokat** is előírhatunk: hogy a görbe egy pontban milyen irányba és milyen „sebességgel” haladjon.
+
+## Az elv: egy feltétel, egy egyenlet
+
+A görbe két polinom: $x(t)$ és $y(t)$. Egy feltétel a két koordinátára egy-egy egyenletet ad:
+
+| feltétel | egyenletek |
+|---|---|
+| a görbe $t_i$-nél a $P = (p_x, p_y)$ ponton megy át | $x(t_i) = p_x$, $\ y(t_i) = p_y$ |
+| a görbe érintővektora $t_i$-nél $\mathbf{v} = (v_x, v_y)$ | $x'(t_i) = v_x$, $\ y'(t_i) = v_y$ |
+
+$n$ feltételhez $n$ ismeretlen együttható kell, tehát a polinom **fokszáma $n - 1$**. Két pont és két érintő: 4 feltétel, harmadfokú görbe. Öt pont: negyedfokú.
+
+<Tipp cim="külön x, külön y">
+Az $x$ koordinátákra vonatkozó egyenletekben csak az $x(t)$ együtthatói szerepelnek, az $y$-ra vonatkozókban csak az $y(t)$-éi. Két kisebb egyenletrendszert oldunk meg, ugyanazzal a mátrixszal.
+</Tipp>
+
+<HermiteIv />
+
+## MATLAB: syms és solve
+
+A laborfájlok (`hermite2p2e.m`) mintája két pontra és két érintőre, $t = 0$ és $t = 1$ paraméterrel:
+
+```matlab
+px = [2, 8];  py = [2, 1];      % pontok
+vx = [2, 2];  vy = [4, -6];     % érintővektorok
+tt = [0, 1];                    % paraméterértékek
+
+syms a3 a2 a1 a0 t
+x(t) = a3*t^3 + a2*t^2 + a1*t + a0;
+xd(t) = diff(x(t));
+eqs = [x(tt(1)) == px(1), x(tt(2)) == px(2), xd(tt(1)) == vx(1), xd(tt(2)) == vx(2)];
+mx = solve(eqs, [a3 a2 a1 a0]);
+hx(t) = mx.a3*t^3 + mx.a2*t^2 + mx.a1*t + mx.a0;
+% ugyanígy b3 … b0-val az y-ra: hy(t)
+
+plot(px, py, 'b.', 'MarkerSize', 25); hold on; axis equal
+quiver(px(1), py(1), vx(1), vy(1), 0, 'b')    % a 0: ne skálázza a nyilat
+quiver(px(2), py(2), vx(2), vy(2), 0, 'b')
+fplot(hx, hy, [tt(1) tt(2)])
+```
+
+Az eredmény: $x(t) = -8t^3 + 12t^2 + 2t + 2$, $y(t) = -5t^2 + 4t + 2$.
+
+<Figyelem cim="a quiver negyedik paramétere">
+A `quiver(x0, y0, vx, vy, 0)` utolsó `0`-ja kikapcsolja az automatikus skálázást: így a nyíl a vektor valódi hosszával jelenik meg. Nélküle a MATLAB rövidebbre rajzolja.
+</Figyelem>
+
+<Megjegyzes cim="GeoGebrában">
+Csak pontok esetén a régi `FitPoly`-s út működik. Érintővel kézzel kell az egyenletrendszert felírni: a `Solve({…}, {a3, a2, a1, a0})` parancs ugyanúgy megoldja, ahogy a MATLAB `solve`-ja.
+</Megjegyzes>
+
+## A gyakorlófeladatok
+
+<Feladat cim="5. negyedfokú görbe öt ponton">
+Állíts elő egy negyedfokú görbét, amely a $(10, 20)$, $(20, 40)$, $(40, 40)$, $(50, 20)$, $(20, 10)$ pontokon megy át rendre a $0, 1, 2, 3, 4$ paraméterértéknél! Rajzold meg az érintővektort a $t = 0{,}5$ paraméterértéknél!
+
+<Megoldas>
+Öt feltétel, negyedfokú polinomok ($a_4 t^4 + \dots + a_0$):
+
+$$
+\begin{aligned}
+x(t) &= -\tfrac{5}{12}t^4 - \tfrac56 t^3 + \tfrac{125}{12}t^2 + \tfrac56 t + 10 \\
+y(t) &= \tfrac54 t^4 - \tfrac{15}{2}t^3 + \tfrac{15}{4}t^2 + \tfrac{45}{2}t + 20
+\end{aligned}
+$$
+
+A $t = 0{,}5$ pont: $\left(\tfrac{825}{64}, \tfrac{2005}{64}\right) \approx (12{,}89;\ 31{,}33)$, az érintővektor: $(x'(0{,}5), y'(0{,}5)) = \left(\tfrac{125}{12}, \tfrac{85}{4}\right) \approx (10{,}42;\ 21{,}25)$.
+
+```matlab
+dx = diff(hx); dy = diff(hy); t0 = 0.5;
+quiver(double(hx(t0)), double(hy(t0)), double(dx(t0)), double(dy(t0)), 0, 'r')
+```
+</Megoldas>
+</Feladat>
+
+<Feladat cim="6. négy pont">
+$P_1 = (-2, -2)$, $P_2 = (4, 0)$, $P_3 = (6, -2)$, $P_4 = (10, 2)$, rendre a $-1, 0, 2, 3$ paraméterértéknél. Rajzold meg az érintővektort $t = 2$-nél!
+
+<Megoldas>
+$$
+x(t) = \tfrac23 t^3 - \tfrac73 t^2 + 3t + 4, \qquad y(t) = \tfrac23 t^3 - \tfrac53 t^2 - \tfrac13 t
+$$
+
+$t = 2$-nél a görbe a $P_3 = (6, -2)$ pontban van, az érintővektor $(x'(2), y'(2)) = \left(\tfrac53, 1\right)$. A görbét `fplot(hx, hy, [-1 3])` rajzolja: a $t$ az első paraméterértéktől az utolsóig fut.
+</Megoldas>
+</Feladat>
+
+<Feladat cim="7. három pont és egy érintő">
+$P_1 = (-2, -2)$, $P_2 = (6, -2)$, $P_3 = (10, 2)$ rendre a $0$; $1$; $1{,}5$ paraméterértéknél, és a $0$-nál az érintővektor $\mathbf{v} = (6, -4)$. Ábrázold a $\mathbf{v}$-t is a $t = 0$ pontból!
+
+<Megoldas>
+Négy feltétel: harmadfokú. Az $x$-re: $x(0) = -2$, $x(1) = 6$, $x(1{,}5) = 10$, $x'(0) = 6$; az $y$-ra ugyanígy $-2, -2, 2$ és $-4$.
+
+$$
+x(t) = -\tfrac43 t^3 + \tfrac{10}{3}t^2 + 6t - 2, \qquad y(t) = \tfrac89 t^3 + \tfrac{28}{9}t^2 - 4t - 2
+$$
+
+Ellenőrzés: $x'(t) = -4t^2 + \tfrac{20}{3}t + 6$, $x'(0) = 6$ ✓. A vektor: `quiver(-2, -2, 6, -4, 0)`.
+</Megoldas>
+</Feladat>
+
+<HermiteIv
+  feltetelek={[{ t: 0, p: [-2, -2] }, { t: 1, p: [6, -2] }, { t: 1.5, p: [10, 2] }, { t: 0, v: [6, -4] }]}
+  nezet={[-4, 12, -6, 4]}
+/>
+
+<Feladat cim="8. két pont, két érintő">
+$P_1 = (-2, -2)$ a $0$-nál, $P_2 = (6, -2)$ az $1$-nél; az érintővektor a $0$-nál $\mathbf{v}_1 = (6, -4)$, az $1$-nél $\mathbf{v}_2 = (4, 4)$.
+
+<Megoldas>
+$$
+x(t) = -6t^3 + 8t^2 + 6t - 2, \qquad y(t) = 4t^2 - 4t - 2
+$$
+
+Ellenőrzés: $x(1) = 6$, $y(1) = -2$; $x'(t) = -18t^2 + 16t + 6$, így $x'(0) = 6$, $x'(1) = 4$; $y'(t) = 8t - 4$, így $y'(0) = -4$, $y'(1) = 4$. ✓
+</Megoldas>
+</Feladat>
+
+## Csatlakoztatás
+
+Hosszabb, bonyolultabb görbét ritkán írunk le egyetlen polinommal: magas fokszámnál a görbe „hullámzik”. Helyette több rövid ívet illesztünk egymáshoz.
+
+<Definicio>
+Két ív (az első vége és a második eleje) a csatlakozási pontban
+- **$C^0$-folytonosan** csatlakozik, ha ott ugyanabban a pontban van (nincs szakadás);
+- **$C^1$-folytonosan** csatlakozik, ha ezen felül az **érintővektoruk is megegyezik** (nincs törés, a mozgás sebessége sem ugrik).
+</Definicio>
+
+A $C^1$ csatlakozáshoz tehát a második ív **kezdőpontja** az első ív végpontja, **kezdő érintővektora** az első ív végpontbeli érintővektora. Ez két feltétel; a többit (végpont, végpontbeli érintő) a feladat adja meg.
+
+<Feladat cim="9. C¹ csatlakoztatás">
+A 8. feladat görbéjéhez csatlakoztass $C^1$-folytonosan egy Hermite-ívet, amelynek végpontja $(14, -4)$, végpontbeli érintővektora $(3, 0)$! A kezdőpontja a $0$, a végpontja a $2$ paraméterértékhez tartozzon.
+
+<Megoldas>
+A 8. feladat íve $t = 1$-nél végződik: a pont $(6, -2)$, az érintővektor $\mathbf{v}_2 = (4, 4)$. A második ív feltételei a $[0, 2]$ paramétertartományon:
+
+| | $x$ | $y$ |
+|---|---|---|
+| $t = 0$: pont | $6$ | $-2$ |
+| $t = 0$: érintő ($C^1$!) | $4$ | $4$ |
+| $t = 2$: pont | $14$ | $-4$ |
+| $t = 2$: érintő | $3$ | $0$ |
+
+$$
+x(t) = -\tfrac14 t^3 + \tfrac12 t^2 + 4t + 6, \qquad y(t) = \tfrac32 t^3 - \tfrac{11}{2}t^2 + 4t - 2
+$$
+
+Ellenőrzés: $x(2) = -2 + 2 + 8 + 6 = 14$, $y(2) = 12 - 22 + 8 - 2 = -4$; $x'(2) = -3 + 2 + 4 = 3$, $y'(2) = 18 - 22 + 4 = 0$. ✓
+
+MATLAB-ban (`hermite_ivek_csatlakoztatasa.m` mintájára) a második ívnél `tt = [0, 2]`, és a kezdő érintőt nem kézzel írjuk be, hanem az első ívből számoljuk: `vx = [double(subs(diff(hx1), t, 1)), 3]`.
+</Megoldas>
+</Feladat>
+
+<HermiteIv
+  feltetelek={[{ t: 0, p: [-2, -2] }, { t: 1, p: [6, -2] }, { t: 0, v: [6, -4] }, { t: 1, v: [4, 4] }]}
+  masodik={{ t1: 2, veg: [14, -4], vegV: [3, 0] }}
+  nezet={[-4, 16, -7, 4]}
+/>
+
+<Figyelem cim="a paramétertartomány számít">
+A második ív a $[0, 2]$ tartományon fut, kétszer olyan hosszan, mint az első a $[0, 1]$-en. A $C^1$ feltétel ettől még ugyanaz: a kezdő érintővektor **pontosan** $(4, 4)$. Ha csak az irány egyezne (például $(2, 2)$), a görbén nem lenne törés, de a mozgás sebessége ugrana: az csak úgynevezett geometriai ($G^1$) folytonosság.
+</Figyelem>
+
+<Osszefoglalo>
+- Pont-feltétel: $x(t_i) = p_x$, $y(t_i) = p_y$; érintő-feltétel: $x'(t_i) = v_x$, $y'(t_i) = v_y$. $n$ feltétel → $(n-1)$-edfokú polinomok.
+- MATLAB: `syms`, a polinom ismeretlen együtthatókkal, `diff`, az egyenletek `==`-vel, `solve`, majd `fplot(hx, hy, [t0 t1])`; vektor: `quiver(x0, y0, vx, vy, 0)`.
+- $C^0$: közös pont. $C^1$: közös pont **és** közös érintővektor. A második ív kezdő érintője = az első végpontbeli érintője.
+</Osszefoglalo>

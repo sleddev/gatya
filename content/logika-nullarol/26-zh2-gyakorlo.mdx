@@ -1,0 +1,126 @@
+---
+cim: 2. ZH-gyakorló
+osszefoglalo: "Ellenőrző lista a második ZH előtti estére (5–9. előadás), és vegyes, ZH-szerű feladatok interaktívan és megoldással."
+allapot: lecke
+kulcsszavak: [második ZH, 2. ZH, zárthelyi, gyakorlás, ellenőrző lista, vegyes feladatok, tábla, rezolúció, egyesítés, Skolem]
+forras: eloadas05–09-2026.pdf · gyakorlati feladatsorok 5–10 · eLearning, „A második zárthelyi dolgozatról”
+---
+
+A második ZH **december 8-án 12.00-kor** lesz az **F0 teremben**, az **5–9. előadás** anyagából. A részletes elmélet a tárgy oldalán van: [A második ZH](/logika/masodik-zh).
+
+## Ellenőrző lista
+
+| tudom… | lecke |
+|---|---|
+| egy műveletet csak $\neg, \wedge$-val (vagy nanddal, norral) kifejezni | [18](/logika-nullarol/kifejezhetoseg) |
+| az α és β szabályokat; mikor zárt egy ág és a tábla | [19](/logika-nullarol/szemantikus-tabla) |
+| következményt táblával: a gyökérben a premisszák és a **tagadott** konklúzió | [19](/logika-nullarol/szemantikus-tabla) |
+| δ-hoz **új** konstans, γ **minden** konstanssal; ellenpélda a nyitott ágból | [20](/logika-nullarol/elsorendu-tabla) |
+| változótiszta és prenex alak; Skolem-konstans vagy -függvény; klózhalmaz | [21](/logika-nullarol/skolem-klozok) |
+| rezolvens egy pár mentén; $\square$ levezetése; ha nem jön ki, ellenpélda | [22](/logika-nullarol/rezolucio) |
+| lineáris rezolúció, támogató halmaz, Horn-klóz | [23](/logika-nullarol/linearis-horn) |
+| egyesítés lépésenként; ütközés és előfordulás-ellenőrzés | [24](/logika-nullarol/egyesites) |
+| elsőrendű rezolvens: átnevezés, kiválasztás, mgu | [25](/logika-nullarol/elsorendu-rezolucio) |
+
+## Vegyes feladatok
+
+Először papíron oldd meg, utána nézd meg a megoldást, vagy csináld végig az eszközzel.
+
+<Feladat cim="1. kifejezés">
+Fejezd ki a $p \equiv q$ formulát csak $\neg$ és $\vee$ jellel!
+
+<Megoldas>
+$p \equiv q \Leftrightarrow (p \supset q) \wedge (q \supset p) \Leftrightarrow (\neg p \vee q) \wedge (\neg q \vee p)$, és a $\wedge$-t De Morgannal: $X \wedge Y \Leftrightarrow \neg(\neg X \vee \neg Y)$:
+
+$$
+p \equiv q \Leftrightarrow \neg\big(\neg(\neg p \vee q) \vee \neg(\neg q \vee p)\big)
+$$
+</Megoldas>
+</Feladat>
+
+<FormulaValasz helyes="¬(¬(¬p ∨ q) ∨ ¬(¬q ∨ p))" jelek="¬∨">
+1. feladat: írd be a választ!
+</FormulaValasz>
+
+<Feladat cim="2. tábla">
+Kielégíthető-e $(p \supset q) \wedge (q \supset r) \wedge p \wedge \neg r$?
+
+<Megoldas>
+α-kkal: $p \supset q$, $q \supset r$, $p$, $\neg r$.
+
+- β a $p \supset q$-ra: $\neg p$ — **zárt** ($p$); $q$:
+  - β a $q \supset r$-re: $\neg q$ — **zárt** ($q$); $r$ — **zárt** ($\neg r$)
+
+**Kielégíthetetlen.** (Ez a láncszabály: $p \supset q, q \supset r, p \models r$.)
+</Megoldas>
+</Feladat>
+
+<TablaEpito formula="(p ⊃ q) ∧ (q ⊃ r) ∧ p ∧ ¬r" />
+
+<Feladat cim="3. modus tollens kvantorral">
+Fennáll-e: $\forall x(P(x) \supset Q(x)),\ \neg Q(a) \models \neg P(a)$?
+
+<Megoldas>
+Gyökér: $\forall x(P(x) \supset Q(x))$, $\neg Q(a)$, $\neg\neg P(a)$. α: $P(a)$. γ ($a$): $P(a) \supset Q(a)$. β: $\neg P(a)$ — **zárt**; $Q(a)$ — **zárt**. **Fennáll.**
+</Megoldas>
+</Feladat>
+
+<TablaEpito elsorendu formulak={["∀x (P(x) ⊃ Q(x))", "¬Q(a)", "¬¬P(a)"]} />
+
+<Feladat cim="4. Skolem-alak">
+Add meg a $\neg\forall x \exists y\, P(x, y) \vee \exists z\, Q(z)$ formulával egyszerre kielégíthető klózhalmazt!
+
+<Megoldas>
+1. Tagadás befelé: $\exists x \forall y\, \neg P(x, y) \vee \exists z\, Q(z)$
+2. Prenex (a $\exists$-eket előre): $\exists x \exists z \forall y\,(\neg P(x, y) \vee Q(z))$
+3. Skolem: $x \to a$, $z \to b$: $\forall y\,(\neg P(a, y) \vee Q(b))$
+
+$$
+\{\{\neg P(a, y), Q(b)\}\}
+$$
+</Megoldas>
+</Feladat>
+
+<Feladat cim="5. következik?">
+$X \vee Y,\ X \supset Z,\ Y \supset Z \models Z \wedge X$?
+
+<Megoldas>
+Klózok: $\{X, Y\}$, $\{\neg X, Z\}$, $\{\neg Y, Z\}$, és a tagadott konklúzió $\{\neg Z, \neg X\}$.
+
+Rezolválva csak ilyenek jönnek: $\{Y, Z\}$, $\{X, Z\}$, $\{Z\}$, $\{\neg X\}$, $\{Y\}$, $\{\neg Y, \neg X\}$, $\{\neg Z, Y\}$… de $\square$ **nem**. A következmény **nem** áll fenn. Ellenpélda: $X = 0$, $Y = 1$, $Z = 1$: a premisszák igazak, a $Z \wedge X$ hamis. (A $Z$ következik, a $Z \wedge X$ nem.)
+</Megoldas>
+</Feladat>
+
+<RezolucioMuhely dontes klozok={["X, Y", "¬X, Z", "¬Y, Z", "¬Z, ¬X"]} cimkek={["premissza", "premissza", "premissza", "¬ konklúzió"]}>
+5. feladat: levezethető az üres klóz?
+</RezolucioMuhely>
+
+<Feladat cim="6. egyesítés">
+Egyesíthető-e $\{q(x, f(a), x),\ q(g(y), f(y), z)\}$?
+
+<Megoldas>
+$x$ és $g(y)$: $[x/g(y)]$; a második helyen $a$ és $y$: $[y/a]$; a harmadik helyen most $g(a)$ és $z$: $[z/g(a)]$.
+
+**mgu** $= [x/g(y)][y/a][z/g(a)]$, a közös alak $q(g(a), f(a), g(a))$.
+</Megoldas>
+</Feladat>
+
+<Egyesito literalok={["q(x, f(a), x)", "q(g(y), f(y), z)"]} />
+
+<Feladat cim="7. elsőrendű rezolúció">
+*Minden ember halandó. Akinek az apja ember, az is ember. Szókratész apja ember. Tehát Szókratész halandó.* ($E$: ember, $H$: halandó, $f(x)$: $x$ apja, $s$: Szókratész)
+
+<Megoldas>
+Premisszák: $\forall x(E(x) \supset H(x))$, $\forall x(E(f(x)) \supset E(x))$, $E(f(s))$. A tagadott konklúzió: $\neg H(s)$.
+
+1. $\{\neg E(x), H(x)\}$, 2. $\{\neg E(f(x)), E(x)\}$, 3. $\{E(f(s))\}$, 4. $\{\neg H(s)\}$
+
+5. $\{\neg E(s)\}$ — Res(1, 4), mgu $[x/s]$
+6. $\{\neg E(f(s))\}$ — Res(2, 5), mgu $[x/s]$
+7. $\square$ — Res(3, 6)
+</Megoldas>
+</Feladat>
+
+<RezolucioMuhely klozok={["¬E(x), H(x)", "¬E(f(x)), E(x)", "E(f(s))", "¬H(s)"]} cimkek={["premissza", "premissza", "premissza", "¬ konklúzió"]} megoldas={[[1, [1], 4, [0]], [2, [1], 5, [0]], [3, [0], 6, [0]]]}>
+7. feladat
+</RezolucioMuhely>

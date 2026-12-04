@@ -22,14 +22,26 @@ const STAGES = [
     slugs: ['logikai-kovetkezmeny', 'nevezetes-torvenyek', 'kvantoros-torvenyek'],
   },
   {
-    title: 'Tovább',
-    q: 'Normálformák, kalkulus',
-    why: 'Ami a félév hátralévő részében jön.',
-    slugs: ['kovetkezik'],
+    title: 'Táblák',
+    q: 'Gépiesen: kielégíthető?',
+    why: 'Az első eldöntési eljárás: a szemantikus tábla a formulát literálokra bontja, és ha minden ága zárt, a formula kielégíthetetlen. Ezzel érvényességet és következményt is vizsgálunk.',
+    slugs: ['kifejezhetoseg', 'szemantikus-tabla', 'elsorendu-tabla'],
+  },
+  {
+    title: 'Normálformák',
+    q: 'Egységes alakra hozva',
+    why: 'A formulákat szabványos alakra hozzuk: prenex alak, KNF, Skolem-alak, végül klózhalmaz. Ez a rezolúció bemenete.',
+    slugs: ['prenex-es-normalformak', 'skolem-klozok'],
+  },
+  {
+    title: 'Rezolúció',
+    q: 'Egyetlen szabály',
+    why: 'Klózhalmazból egyetlen szabállyal vezetjük le az üres klózt. Ítéletlogikában ez egyszerű betűkiejtés, elsőrendben ehhez kell az egyesítés.',
+    slugs: ['rezolucio', 'egyesites', 'elsorendu-rezolucio', 'masodik-zh'],
   },
 ];
 
-/** Where this page sits in the logic course: language → meaning → consequence. */
+/** Where this page sits in the logic course: language → meaning → consequence → decision procedures. */
 export function LogikaTerkep() {
   const { id, Link } = useDoc();
   const topics = subjects.find((s) => s.slug === 'logika')?.topics ?? [];

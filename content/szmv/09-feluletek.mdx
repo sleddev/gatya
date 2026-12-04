@@ -1,0 +1,126 @@
+---
+cim: Felületek és síkok
+osszefoglalo: "Paraméteres felület és paramétervonalai, explicit z = f(x, y) felület, a felület metszete az xy síkkal, síkok egyenlete és ábrázolása; torzításmentes ábra (axis equal). MATLAB és GeoGebra parancsokkal."
+kulcsszavak: [felület, paraméteres felület, paramétervonal, explicit felület, implicit felület, sík, sík egyenlete, metszet, xy sík, torzításmentes, axis equal, fsurf, fplot3, fimplicit, fimplicit3, Surface, Enneper-felület]
+forras: SzMV gyakorlófeladatok (2026) 1–4.
+---
+
+A görbéknél egy paraméter ($t$) futott végig egy intervallumon, és a pont egy vonalat írt le. Ha **két** paraméter fut ($u$ és $v$), a pont egy **felületet** ír le.
+
+## Paraméteres felület
+
+<Definicio>
+A **paraméteres felület** pontjai $(x(u, v),\ y(u, v),\ z(u, v))$, ahol $u \in [u_0, u_1]$, $v \in [v_0, v_1]$.
+</Definicio>
+
+Ha az egyik paramétert rögzítjük, a másik szabadon fut: ez egy görbe a felületen, a **paramétervonal**. Az $u = u^*$ vonal: $v \mapsto (x(u^*, v), y(u^*, v), z(u^*, v))$; a $v = v^*$ vonal: $u \mapsto (x(u, v^*), y(u, v^*), z(u, v^*))$. A két vonal a $P = (x(u^*, v^*), \dots)$ pontban metszi egymást. A felület „hálója” épp ilyen vonalakból áll.
+
+**Torzításmentes** ábra: a három tengelyen ugyanakkora az egység. MATLAB-ban `axis equal`, GeoGebrában a 3D nézet beállításaiban az 1:1:1 arány.
+
+<Pelda cim="1. feladat (Enneper-felület)">
+$$
+x = u - \frac{u^3}{3} + u v^2,\qquad y = v - \frac{v^3}{3} + v u^2,\qquad z = u^2 - v^2,\qquad u, v \in [-25, 25]
+$$
+
+**A $P$ pont** ($u = 10$, $v = 15$):
+$$
+x = 10 - \tfrac{1000}{3} + 10 \cdot 225 = \tfrac{5780}{3} \approx 1926{,}67,\quad y = 15 - 1125 + 15 \cdot 100 = 390,\quad z = 100 - 225 = -125
+$$
+
+**Paramétervonalak:**
+- $u = 10$: $\big(10v^2 - \tfrac{970}{3},\ -\tfrac{v^3}{3} + 101v,\ 100 - v^2\big)$, $v \in [-25, 25]$
+- $v = 15$: $\big(-\tfrac{u^3}{3} + 226u,\ 15u^2 - 1110,\ u^2 - 225\big)$, $u \in [-25, 25]$
+
+```matlab
+syms u v
+x = u - u^3/3 + u*v^2;
+y = v - v^3/3 + v*u^2;
+z = u^2 - v^2;
+fsurf(x, y, z, [-25 25 -25 25], 'FaceAlpha', 0.6)
+axis equal; hold on
+P = double(subs([x y z], [u v], [10 15]));    % [1926.67 390 -125]
+plot3(P(1), P(2), P(3), 'r.', 'MarkerSize', 30)
+fplot3(subs(x, u, 10), subs(y, u, 10), subs(z, u, 10), [-25 25], 'r', 'LineWidth', 2)
+fplot3(subs(x, v, 15), subs(y, v, 15), subs(z, v, 15), [-25 25], 'b', 'LineWidth', 2)
+```
+
+GeoGebrában: `a = Surface(u - u^3/3 + u v^2, v - v^3/3 + v u^2, u^2 - v^2, u, -25, 25, v, -25, 25)`. A $P$ pontot a kiszámolt koordinátákkal add meg, a paramétervonalakat pedig a 3D `Curve(x(v), y(v), z(v), v, -25, 25)` paranccsal (az egyik paramétert behelyettesítve).
+</Pelda>
+
+<Figyelem cim="nagy számok">
+A $[-25, 25]$ tartományon az $x$ és $y$ több ezres, a $z$ csak néhány száz. Torzításmentes ábrán a felület ezért „lapos tányérnak” látszik. Ez a helyes kép, ezt kérte a feladat.
+</Figyelem>
+
+## Explicit felület: z = f(x, y)
+
+Egy kétváltozós függvény grafikonja is felület: minden $(x, y)$ pont fölé $z = f(x, y)$ magasságban kerül egy pont. Ez a paraméteres alak speciális esete: $u = x$, $v = y$.
+
+<Pelda cim="2. feladat">
+$z = \sqrt{1 - x^2 - 0{,}5y^2}$. Négyzetre emelve $x^2 + 0{,}5y^2 + z^2 = 1$: ez egy **ellipszoid felső fele**. Csak ott értelmes, ahol $x^2 + 0{,}5y^2 \le 1$.
+
+A $(0{,}5;\ 0{,}2)$ ponthoz tartozó felületi pont: $z = \sqrt{1 - 0{,}25 - 0{,}02} = \sqrt{0{,}73} \approx 0{,}8544$, tehát $(0{,}5;\ 0{,}2;\ 0{,}8544)$.
+
+```matlab
+f = @(x, y) sqrt(1 - x.^2 - 0.5*y.^2);
+fimplicit3(@(x, y, z) x.^2 + 0.5*y.^2 + z.^2 - 1, [-1 1 -1.5 1.5 0 1])
+axis equal; hold on
+plot3(0.5, 0.2, f(0.5, 0.2), 'r.', 'MarkerSize', 30)
+```
+
+Az `fsurf(f, [-1 1 -sqrt(2) sqrt(2)])` is működik, de az értelmezési tartományon kívül komplex értékeket kapna; az implicit alak (`fimplicit3`) tisztább képet ad. GeoGebrában: `f(x, y) = sqrt(1 - x^2 - 0.5 y^2)` és `P = (0.5, 0.2, f(0.5, 0.2))`.
+</Pelda>
+
+## Metszet az xy síkkal
+
+A felület az $xy$ síkot ott metszi, ahol $z = 0$. Explicit felületnél ez az $f(x, y) = 0$ **implicit görbe** ([Implicit görbék](/szmv/parameteres-gorbek#implicit-gorbek)), és mivel a $z = 0$ síkban fekszik, egyben a felületen is rajta van.
+
+<Pelda cim="3. feladat">
+$z = \sin x + \dfrac{\cos y}{x}$, $x \in [0{,}1;\ 5]$, $y \in [-6, 6]$.
+
+A metszet: $\sin x + \dfrac{\cos y}{x} = 0$, és mivel $x > 0$, ugyanez $x \sin x + \cos y = 0$.
+
+```matlab
+f = @(x, y) sin(x) + cos(y)./x;
+fsurf(f, [0.1 5 -6 6], 'FaceAlpha', 0.7)
+axis equal; hold on
+fimplicit(f, [0.1 5 -6 6], 'r', 'LineWidth', 2)   % a z = 0 síkban rajzol
+```
+
+GeoGebrában: `f(x, y) = sin(x) + cos(y) / x` (a tartományt a `Function(f, 0.1, 5, -6, 6)` paranccsal is megadhatod), a metszet `ImplicitCurve(sin(x) + cos(y) / x = 0)`.
+</Pelda>
+
+<Tipp cim="miért a z = 0 síkban?">
+A `fimplicit` egy 2D-s parancs: a görbét a $z = 0$ síkba rajzolja. Most épp ez kell, mert a metszet pontjainál $z = 0$. Ha a felület egy másik szintvonala kellene (például $z = 1$), az `fcontour(f, 'LevelList', 1)` vagy a $f(x, y) - 1 = 0$ implicit görbe adná, de azt már fel kellene emelni a $z = 1$ magasságba.
+</Tipp>
+
+## Síkok
+
+<Definicio>
+A sík egyenlete $ax + by + cz = d$, ahol $(a, b, c)$ a sík **normálvektora** (merőleges a síkra).
+</Definicio>
+
+Ábrázolni a legegyszerűbb $z$-re rendezve, explicit felületként (ha $c \ne 0$), vagy implicit felületként (`fimplicit3`).
+
+<Pelda cim="4. feladat">
+$x + y - z = 0$, $\quad x - 2y + 3z = 4$, $\quad 2x - 0{,}5y + 4z = -2$.
+
+$z$-re rendezve: $z = x + y$, $\quad z = \dfrac{4 - x + 2y}{3}$, $\quad z = \dfrac{-2 - 2x + 0{,}5y}{4}$.
+
+```matlab
+fsurf(@(x, y) x + y, [-5 5 -5 5], 'FaceColor', 'r', 'FaceAlpha', 0.5); hold on
+fsurf(@(x, y) (4 - x + 2*y)/3, [-5 5 -5 5], 'FaceColor', 'g', 'FaceAlpha', 0.5)
+fsurf(@(x, y) (-2 - 2*x + 0.5*y)/4, [-5 5 -5 5], 'FaceColor', 'b', 'FaceAlpha', 0.5)
+axis equal
+```
+
+Érdekesség: a három sík egyetlen közös pontja a lineáris egyenletrendszer megoldása, $(2, -4, -2)$. (Ellenőrzés: $2 - 4 + 2 = 0$, $2 + 8 - 6 = 4$, $4 + 2 - 8 = -2$.) MATLAB-ban: `A = [1 1 -1; 1 -2 3; 2 -0.5 4]; b = [0; 4; -2]; A \ b`.
+
+GeoGebrában a sík egyenletét egyszerűen be kell írni: `x + y - z = 0`.
+</Pelda>
+
+<Osszefoglalo>
+- Paraméteres felület: $(x(u, v), y(u, v), z(u, v))$; paramétervonal: az egyik paraméter rögzítve. MATLAB: `fsurf(x, y, z, [u0 u1 v0 v1])`, a vonalak `fplot3`-mal.
+- Explicit felület: $z = f(x, y)$, `fsurf(f, [x0 x1 y0 y1])`. Implicit felület: $F(x, y, z) = 0$, `fimplicit3`.
+- Metszet az $xy$ síkkal: $f(x, y) = 0$ implicit görbe, `fimplicit(f, …)` a $z = 0$ síkban.
+- Sík: $ax + by + cz = d$, $(a, b, c)$ normálvektor. Torzításmentes: `axis equal`.
+</Osszefoglalo>

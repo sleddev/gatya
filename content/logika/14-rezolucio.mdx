@@ -1,0 +1,248 @@
+---
+cim: Rezolúció (ítéletlogika)
+osszefoglalo: "A rezolúciós szabály és az eljárás, az üres klóz, következmény igazolása cáfolattal, helyesség és teljesség, stratégiák, lineáris rezolúció, támogató halmaz, Horn-formulák és egységrezolúció."
+kulcsszavak: [rezolúció, rezolvens, rezolúciós szabály, komplemens literálpár, üres klóz, klózhalmaz, cáfolat, következmény igazolása, helyesség, teljesség, rezolúciós stratégia, lineáris rezolúció, bázis, oldalklóz, minimális kielégíthetetlen részhalmaz, támogató halmaz, set of support, Horn-klóz, Horn-formula, definit klóz, kérdés klóz, pozitív egységklóz, Prolog]
+forras: eloadas07-2026.pdf 67–82. dia · eloadas08-2026.pdf 18–64. dia · eloadas09-2026.pdf 2–23. dia · gyak08-2026.pdf
+---
+
+<LogikaTerkep />
+
+A rezolúció egyetlen szabállyal dolgozik, mégis bármilyen kielégíthetetlen klózhalmazról kimutatja, hogy az. Ezért ez a gépi tételbizonyítás és a Prolog alapja.
+
+## A rezolúciós szabály
+
+<Definicio>
+Ha a $C_1$ és $C_2$ klózban van egy **komplemens literálpár** ($l \in C_1$, $\neg l \in C_2$), akkor **rezolválhatók**, és a **rezolvensük**:
+
+$$
+C = (C_1 - \{l\}) \cup (C_2 - \{\neg l\})
+$$
+</Definicio>
+
+<Pelda cim="az előadásról">
+$C_1 = \{a, b, \neg c\}$, $C_2 = \{b, c, \neg e\}$, a pár $\neg c$, $c$:
+
+$$
+C = \{a, b\} \cup \{b, \neg e\} = \{a, b, \neg e\}
+$$
+
+Tömörebb írásmódban (egymás mellé írt literálok, felülvonás = tagadás): $ab\bar c$ és $bc\bar e$ rezolvense $ab\bar e$.
+</Pelda>
+
+Miért jó ez? Ha egy interpretáció mindkét klózt igazzá teszi, akkor $c$ és $\neg c$ közül az egyik hamis, így a **másik** klóz maradékának igaznak kell lennie, tehát a rezolvens is igaz.
+
+<Tetel>
+A rezolvens pontosan akkor kielégíthető, ha a két rezolvált klóz együtt kielégíthető. Ezért a rezolvenst a klózhalmazhoz véve a halmaz kielégíthetősége nem változik.
+</Tetel>
+
+### Az üres klóz
+
+Ha $C_1 = \{l\}$ és $C_2 = \{\neg l\}$, a rezolvens az **üres klóz**, $\square$. Mivel $l \wedge \neg l$ kielégíthetetlen, az üres klóz is az. Ha megjelenik, a klózhalmaz **kielégíthetetlen**.
+
+<Figyelem cim="egyszerre csak egy pár">
+Ha két klózban **két** komplemens pár van ($\{p, q\}$ és $\{\neg p, \neg q\}$), mindig csak az egyik mentén rezolválunk. A rezolvens ilyenkor **érvényes** klóz ($\{q, \neg q\}$ vagy $\{p, \neg p\}$), ami semmit nem ér. A két pár együttes „kiejtése” ($\square$) **hibás** volna: $\{p, q\}$ és $\{\neg p, \neg q\}$ együtt kielégíthető ($p = 1, q = 0$).
+</Figyelem>
+
+## Az eljárás
+
+<Lepesek>
+<Lepes>
+Vegyél két rezolválható klózt a halmazból, és képezd a rezolvensüket.
+</Lepes>
+<Lepes>
+Ha a rezolvens $\square$: a klózhalmaz **kielégíthetetlen**. Különben vedd hozzá a halmazhoz.
+</Lepes>
+<Lepes>
+Ha már nem kapsz új klózt, és $\square$ nincs köztük: a klózhalmaz **kielégíthető**.
+</Lepes>
+</Lepesek>
+
+<Pelda cim="az előadásról: S₁ = {p, p̄q, r̄, p̄q̄r}">
+1. $\{p\}$, 2. $\{\neg p, q\}$, 3. $\{\neg r\}$, 4. $\{\neg p, \neg q, r\}$
+5. $\{\neg p, \neg q\}$ — Res(3, 4), az $r$ mentén
+6. $\{\neg p\}$ — Res(2, 5), a $q$ mentén
+7. $\square$ — Res(1, 6)
+
+Tehát $S_1$, azaz $p \wedge (\neg p \vee q) \wedge \neg r \wedge (\neg p \vee \neg q \vee r)$ kielégíthetetlen.
+</Pelda>
+
+<RezolucioMuhely klozok={["p", "¬p, q", "¬r", "¬p, ¬q, r"]}>
+Próbáld ki: kattints egy literálra az egyik klózban, és a komplementerére egy másikban, aztán **Rezolválás**. A cél az üres klóz.
+</RezolucioMuhely>
+
+## Bizonyítás rezolúcióval
+
+| kérdés | ennek a klózhalmazát rezolváljuk | igen, ha |
+|---|---|---|
+| érvényes-e $\varphi$? | $\neg\varphi$ | levezethető $\square$ |
+| $\Gamma \models C$? | $\Gamma \cup \{\neg C\}$ | levezethető $\square$ |
+
+A premisszák és a **tagadott** konklúzió klózait együtt vesszük: ha ezekből $\square$ jön ki, nincs olyan interpretáció, amelyben a premisszák igazak és a konklúzió hamis.
+
+<Pelda cim="az előadásról: X, Y, Z ⊃ U, Z ⊨ X ∧ Y ∧ U">
+Klózok: $\{X\}$, $\{Y\}$, $\{\neg Z, U\}$, $\{Z\}$, és a tagadott konklúzióból $\neg(X \wedge Y \wedge U) \Leftrightarrow \neg X \vee \neg Y \vee \neg U$: $\{\neg X, \neg Y, \neg U\}$.
+
+6. $\{U\}$ — Res(3, 4)
+7. $\{\neg X, \neg Y\}$ — Res(5, 6)
+8. $\{\neg X\}$ — Res(2, 7)
+9. $\square$ — Res(1, 8)
+
+A következmény fennáll.
+</Pelda>
+
+<Tetel cim="helyesség és teljesség">
+1. **Helyes:** ha egy klózhalmazból levezethető az üres klóz, a klózhalmaz kielégíthetetlen.
+2. **Teljes:** ha a klózhalmaz kielégíthetetlen, a rezolúció előállítja az üres klózt.
+</Tetel>
+
+Ítéletlogikában a lehetséges klózok száma véges, így az eljárás mindig megáll: ha már semmi új nem jön, és nincs $\square$, a halmaz kielégíthető. Ekkor érdemes ellenpéldát is mutatni.
+
+## Stratégiák
+
+A sorrend nagyon számít. Az előadás egyik példáján ugyanaz a klózhalmaz 9 és 11 lépésben is cáfolható, a 12.I.8 (b) feladatnál pedig a gépi telítés öt körön át több tucat fölösleges klózt gyárt, mire kiderül, hogy $\square$ nem jön ki. Két kérdés: milyen sorrendben érdemes rezolválni, és mikor mondhatjuk, hogy $\square$ nem vezethető le?
+
+### Lineáris rezolúció
+
+<Definicio>
+Az első klóz (a **bázis**) a halmaz bármely eleme. Minden további lépésben az **előző lépésben kapott** klózt rezolváljuk egy másikkal (az **oldalklózzal**), amely a halmaz eleme vagy egy korábban levezetett klóz.
+</Definicio>
+
+<Pelda cim="az előadásról">
+$\Sigma = \{\{p, q\}, \{\neg p, q\}, \{\neg p, \neg q\}, \{p, \neg q\}\}$, bázis $\{p, q\}$:
+
+1. $\{p, q\}$ — bázis
+2. $\{q\}$ — oldalklóz $\{\neg p, q\}$
+3. $\{\neg p\}$ — oldalklóz $\{\neg p, \neg q\}$
+4. $\{\neg q\}$ — oldalklóz $\{p, \neg q\}$
+5. $\square$ — oldalklóz a 2. lépés $\{q\}$ klóza
+</Pelda>
+
+<RezolucioMuhely linearis klozok={["p, q", "¬p, q", "¬p, ¬q", "p, ¬q"]}>
+Csináld végig lineárisan! Az első lépés után mindig az utoljára kapott klózzal kell dolgoznod (kiemelve).
+</RezolucioMuhely>
+
+A lineáris rezolúció nyilván **helyes** (a rezolúció speciális esete). Hogy **teljes** is, az nem nyilvánvaló, de igaz:
+
+<Tetel>
+Ha $\Sigma$ kielégíthetetlen, és a $C \in \Sigma$ klóz benne van $\Sigma$ egy **minimális kielégíthetetlen részhalmazában** (az kielégíthetetlen, de bármely valódi része már kielégíthető), akkor van $C$ bázisú lineáris levezetés $\square$-ig.
+</Tetel>
+
+Például $\Sigma = \{\{p, q\}, \{\neg p, q\}, \{\neg q\}, \{p, r\}, \{\neg p, \neg r\}, \{s\}, \{\neg s\}\}$ minimális kielégíthetetlen részhalmazai $\{\{p, q\}, \{\neg p, q\}, \{\neg q\}\}$ és $\{\{s\}, \{\neg s\}\}$. A $\{p, r\}$ és $\{\neg p, \neg r\}$ egyikben sincs benne: ezekből bázisként nem biztos, hogy célba érünk.
+
+**Támogató halmaz (set of support):** a premisszák általában nem ellentmondásosak, a „hiba” a tagadott konklúzióban van. Ezért érdemes **a tagadott konklúzió klózaiból indulni**, és mindig az ő „utódaikat” rezolválni tovább.
+
+### Horn-formulák
+
+<Definicio>
+Egy klóz **Horn-klóz**, ha legfeljebb **egy pozitív** literál van benne. Egy KNF **Horn-formula**, ha minden klóza Horn-klóz.
+</Definicio>
+
+Honnan jönnek ilyenek? A tipikus következtetésekből: a tények ($A$) és a „ha … akkor” szabályok ($F_1 \wedge \dots \wedge F_m \supset A$, azaz $\neg F_1 \vee \dots \vee \neg F_m \vee A$) egy-egy pozitív literált tartalmaznak (**definit** vagy **program klóz**). A tagadott konklúzió, $\neg(B_1 \wedge \dots \wedge B_s) \Leftrightarrow \neg B_1 \vee \dots \vee \neg B_s$, egyet sem (**kérdés klóz**). Pontosan így működik a **Prolog**:
+
+```prolog
+p :- q.        % q ⊃ p
+q.             % q
+r :- q.        % q ⊃ r
+s :- p, r.     % p ∧ r ⊃ s
+?- p, s.       % kérdés: p ∧ s?  tagadva: {¬p, ¬s}
+```
+
+<Tetel>
+Egy Horn-formula pontosan akkor kielégíthetetlen, ha levezethető belőle $\square$ úgy, hogy **minden lépésben az egyik klóz pozitív egységklóz** (egyetlen, nem tagadott literál).
+</Tetel>
+
+<Pelda cim="az előadásról">
+$\{\{p, \neg q\}, \{q\}, \{\neg q, r\}, \{\neg p, \neg r, s\}, \{\neg p, \neg s\}\}$. Vegyünk egy pozitív egységklózt, és rezolváljunk vele, akivel csak lehet:
+
+- $\{q\}$-val: $\{p\}$ és $\{r\}$
+- $\{p\}$-vel: $\{\neg r, s\}$ és $\{\neg s\}$
+- $\{r\}$-rel: $\{s\}$
+- $\{s\}$-sel: $\square$
+
+Ez valójában értékadás: a pozitív egységklóz betűje **muszáj** igaz legyen ($q = 1$, aztán $p = 1$, $r = 1$, $s = 1$), és ez ellentmondáshoz vezet. Ha a pozitív egységklózok elfogynak $\square$ nélkül, a maradék betűket hamisra állítva modellt kapunk (minden megmaradt klózban van tagadott literál). Ez **lineáris időben** megvalósítható.
+</Pelda>
+
+<RezolucioMuhely horn klozok={["p, ¬q", "q", "¬q, r", "¬p, ¬r, s", "¬p, ¬s"]}>
+Horn-stratégia: minden lépésben az egyik klóz pozitív egységklóz legyen.
+</RezolucioMuhely>
+
+## Feladatok a gyakorlatról
+
+<Feladat cim="12.I.1 rezolválhatóság">
+Rezolválhatók-e, és ha igen, mi a rezolvens?
+
+a) $X \vee Y \vee \neg Z$ és $\neg Y \vee W$; b) $X \vee Y \vee \neg Z$ és $Y \vee \neg W$; c) $X \vee Y \vee \neg Z$ és $\neg Y \vee Z$; d) $X \vee Y \vee \neg Z$ és $Z$; e) $\neg Z$ és $Z$
+
+<Megoldas>
+- a) Igen, $Y$ mentén: $\{X, \neg Z, W\}$.
+- b) **Nem**: nincs komplemens pár ($Y$ mindkettőben pozitív).
+- c) Igen, de **két** pár is van. $Y$ mentén $\{X, \neg Z, Z\}$, $Z$ mentén $\{X, Y, \neg Y\}$: mindkettő érvényes, haszontalan klóz. Az $\{X\}$ **nem** rezolvens!
+- d) Igen: $\{X, Y\}$.
+- e) Igen: $\square$.
+</Megoldas>
+</Feladat>
+
+<Feladat cim="12.I.8 (c)">
+Igazold rezolúcióval: $X, Y, X \wedge Y \supset Z, X \supset W \models Z \wedge W$.
+
+<Megoldas>
+Klózok: 1. $\{X\}$, 2. $\{Y\}$, 3. $\{\neg X, \neg Y, Z\}$, 4. $\{\neg X, W\}$, 5. $\{\neg Z, \neg W\}$ (a tagadott konklúzió). Lineárisan, a tagadott konklúzióból indulva (támogató halmaz):
+
+6. $\{\neg X, \neg Z\}$ — Res(5, 4)
+7. $\{\neg Z\}$ — Res(6, 1)
+8. $\{\neg X, \neg Y\}$ — Res(7, 3)
+9. $\{\neg Y\}$ — Res(8, 1)
+10. $\square$ — Res(9, 2)
+</Megoldas>
+</Feladat>
+
+<RezolucioMuhely klozok={["X", "Y", "¬X, ¬Y, Z", "¬X, W", "¬Z, ¬W"]} cimkek={["premissza", "premissza", "premissza", "premissza", "¬ konklúzió"]}>
+12.I.8 (c), kézzel.
+</RezolucioMuhely>
+
+<Feladat cim="12.I.8 (b)">
+$X \vee Y,\ X \supset Z \vee U,\ Z \supset V \wedge W,\ W \wedge \neg S \supset \neg V \models \neg U \supset Y$?
+
+<Megoldas>
+Klózok: $\{X, Y\}$, $\{\neg X, Z, U\}$, $\{\neg Z, V\}$, $\{\neg Z, W\}$, $\{\neg W, S, \neg V\}$, és $\neg(\neg U \supset Y) \Leftrightarrow \neg U \wedge \neg Y$: $\{\neg U\}$, $\{\neg Y\}$.
+
+Rezolválva: $\{X\}$, $\{\neg X, Z\}$, $\{Z\}$, $\{V\}$, $\{W\}$, $\{S, \neg V\}$, $\{S\}$, de $\square$ **nem** jön ki (a gépi telítés is megáll). A következmény **nem** áll fenn. Ellenpélda: $X = Z = V = W = S = 1$, $U = Y = 0$: minden premissza igaz, a konklúzió $\neg U \supset Y = 1 \supset 0 = 0$.
+</Megoldas>
+</Feladat>
+
+<Feladat cim="R1">
+Ellenőrizd rezolúcióval! *Ha Jones vezette az autót, akkor Smith ártatlan, de ha Brown sütötte el a puskát, akkor Smith nem ártatlan. Tehát ha Brown sütötte el a puskát, akkor nem Jones vezette az autót.*
+
+<Megoldas>
+$J$: Jones vezette, $A$: Smith ártatlan, $B$: Brown sütötte el. A „de” = $\wedge$.
+
+Premissza: $(J \supset A) \wedge (B \supset \neg A)$, klózai $\{\neg J, A\}$ és $\{\neg B, \neg A\}$. A tagadott konklúzió: $\neg(B \supset \neg J) \Leftrightarrow B \wedge J$, klózai $\{B\}$, $\{J\}$.
+
+5. $\{A\}$ — Res(1, 4)
+6. $\{\neg A\}$ — Res(2, 3)
+7. $\square$ — Res(5, 6)
+
+**Fennáll.**
+</Megoldas>
+</Feladat>
+
+<Feladat cim="R2">
+Ellenőrizd rezolúcióval! *Brown vagy Smith bűnös. Ha Jones vezetett, akkor Smith bűnös. Ha Smith bűnös, akkor Brown is az. Brown bűnös. Tehát nem Jones vezette az autót.*
+
+<Megoldas>
+Klózok: $\{B, S\}$, $\{\neg J, S\}$, $\{\neg S, B\}$, $\{B\}$, és a tagadott konklúzió $\{J\}$.
+
+Rezolválva csak $\{S\}$ (2., 5.), $\{\neg J, B\}$ (2., 3.) és $\{B\}$ jön ki, ami már szerepel. Új klóz nem keletkezik, $\square$ **nem vezethető le**. A következmény **nem** áll fenn. Ellenpélda: $B = S = J = 1$ (Brown és Smith is bűnös, és Jones vezetett): minden premissza igaz, a konklúzió hamis.
+</Megoldas>
+</Feladat>
+
+<RezolucioMuhely dontes klozok={["B, S", "¬J, S", "¬S, B", "B", "J"]} cimkek={["premissza", "premissza", "premissza", "premissza", "¬ konklúzió"]}>
+R2: vezesd le az üres klózt, vagy ha szerinted nem lehet, nyomd meg a **□ nem vezethető le** gombot.
+</RezolucioMuhely>
+
+<Osszefoglalo>
+- Rezolvens: $(C_1 - \{l\}) \cup (C_2 - \{\neg l\})$, mindig **egy** komplemens pár mentén. $\{l\}$ és $\{\neg l\}$ rezolvense $\square$.
+- $\Gamma \models C$ igazolása: $\Gamma$ és $\neg C$ klózaiból $\square$. Ha $\square$ nem jön ki, adj ellenpéldát.
+- Helyes és teljes. Lineáris rezolúció: mindig az előző lépés eredményével; teljes, ha a bázis egy minimális kielégíthetetlen részhalmazból jön. Támogató halmaz: a tagadott konklúzióból indulj.
+- Horn-klóz: legfeljebb egy pozitív literál. Horn-formulánál elég mindig pozitív egységklózzal rezolválni (gyors).
+</Osszefoglalo>

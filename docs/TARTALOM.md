@@ -175,6 +175,9 @@ Minden propnak van alapértéke, tehát `<KomplexSik />` is működik.
 | `<TermFa />` | term vagy formula? színezett fa az előadás jeleivel | `kifejezes` |
 | `<ImplikacioDiagram />` | A ⊃ B mint tartalmazás: modus ponens/tollens, láncszabály | `mod` (`implikacio`, `lanc`), `a`, `b` (A és B jelentése szöveggel) |
 | `<KvantorJatszoter />` | interpretáció kis univerzumon | `resz` (`ketvaltozos`, `egyvaltozos`, `mindketto`) |
+| `<TablaEpito />` | szemantikus tábla kézzel: formula kiválasztása, α/β/γ/δ megnevezése, a zárt ágak maguktól zárulnak, a végén döntés (zárt/nyitott); feladatként is számít | `formula` vagy `formulak` (lista: premisszák és a tagadott konklúzió), `elsorendu` (bool), `kviz` (alapból igaz; hamis: kattintásra bont) |
+| `<RezolucioMuhely />` | rezolúció kézzel: literálok kijelölése két klózban, rezolvens (elsőrendben átnevezéssel és mgu-val); cél az üres klóz | `klozok` (pl. `["¬p, q", "p"]`), `cimkek`, `linearis`, `horn`, `dontes` (változómentes klózoknál „□ nem vezethető le” gomb), `megoldas` (elsőrendhez: `[[i, [literálok], j, [literálok]], …]`, 1-től számolt klózok, 0-tól számolt literálok), `valtozok` (regex, alapból u v w x y z) |
+| `<Egyesito />` | az egyesítési algoritmus lépésenként: az első eltérés kiemelve, a választás `[x/t]` vagy „nem egyesíthető” | `literalok` (két literál), `kviz` (hamis: csak léptetés), `valtozok` |
 
 Formulák: `~ & | -> <->` vagy `¬ ∧ ∨ ⊃ ≡`; elsőrendűben `forall x`, `exists x`.
 Változók: `x y z v w` (számmal is), a többi kisbetűs szó név.
@@ -189,6 +192,8 @@ Változók: `x y z v w` (számmal is), a többi kisbetűs szó név.
 | `<PolinomVizsgalo />` | gyökök, szélsőértékek, érintő | `fok` (2–4), `egyutthatok` (`[a, b, c, …]`) |
 | `<VektorLabor />` | síkvektorok | `mod` (`pontok`, `osszeg`, `skalar`, `szorzat`), `modok` |
 | `<VegyesSzorzat />` | vektoriális és vegyes szorzat | `a`, `b`, `c` (`[x, y, z]`) |
+| `<HermiteIv />` | Hermite-ív pont- és érintőfeltételekből, húzható pontokkal és vektorokkal, opcionálisan C¹-folytonosan csatlakozó második ívvel | `feltetelek` (`[{t, p: [x, y]}, {t, v: [x, y]}]`), `masodik` (`{t1, veg: [x, y], vegV: [x, y]}`), `nezet` (`[xmin, xmax, ymin, ymax]`) |
+| `<BezierGorbe />` | Bézier-görbe húzható kontrollpontokkal, de Casteljau-szerkesztés, végpontbeli érintők, opcionálisan csatlakozó Hermite-ív | `pontok` (`[[x, y], …]`), `decasteljau` (bool), `csatlakozas` (bool), `nezet` |
 
 ## Leckék (lépésenként, mint a Brilliant)
 
@@ -217,7 +222,7 @@ Ne használj `##` címsort leckén belül; a kártya címe a `cim`.
 | `<Lecke>` | a kártyák egymás után, haladásjelzővel | – |
 | `<Kartya>` | egy lépés | `cim` |
 | `<Valasztas>` | feleletválasztás; a kérdés a tartalom | `valaszok`, `helyes` (index vagy indexek listája: több jó válasz), `miert` (magyarázat opciónként), `magyarazat`, `sym` (képlet-betűtípus) |
-| `<FormulaValasz>` | formula beírása | `helyes`, `mod` (`ekv`: ekvivalens is jó, alapértelmezés; `szerkezet`; `teljes`: teljes zárójelezés; `minimalis`: legkevesebb zárójel; `tiszta`: változóiban tiszta; `prenex`; `knf`; `dnf`), `elsorendu`, `kezdo`, `tipp`, `magyarazat` |
+| `<FormulaValasz>` | formula beírása | `helyes`, `jelek` (csak ezek a műveleti jelek szerepelhetnek, pl. `"¬∧"`; a `helyes` is ilyen alakú legyen, mert a megoldásként ezt mutatja), `mod` (`ekv`: ekvivalens is jó, alapértelmezés; `szerkezet`; `teljes`: teljes zárójelezés; `minimalis`: legkevesebb zárójel; `tiszta`: változóiban tiszta; `prenex`; `knf`; `dnf`), `elsorendu`, `kezdo`, `tipp`, `magyarazat` |
 | `<Vilagok>` | egy következtetés összes lehetséges világa kártyákon; ellenpéldát kell keresni, vagy kimondani, hogy nincs | `betuk` (betű → [igaz felirat, hamis felirat]), `premisszak`, `konkluzio`, `mondatok` (szöveges alak: premisszák, végül a konklúzió), `magyarazat` |
 | `<KvantorBejaro>` | egyváltozós predikátum kis univerzumon, a ∀ mint nagy ∧, az ∃ mint nagy ∨; `cel`-lal feladat | `elemek` („🐱 Cirmi” alakban), `pred`, `leiras`, `kezdo`, `cel` ([∀ értéke, ∃ értéke]; ha lehetetlen, az „Ez lehetetlen” gomb a jó válasz), `magyarazat` |
 | `<VilagKerdes>` | (lásd fent) egyváltozós predikátumoknál az elemeket kártyákon rajzolja; `ikonok`: elem → emoji | |

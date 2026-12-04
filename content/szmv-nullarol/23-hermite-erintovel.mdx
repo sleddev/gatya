@@ -1,0 +1,117 @@
+---
+cim: Hermite-ív érintővel, csatlakoztatás
+osszefoglalo: "Görbe pontokon és előírt érintővektorokkal: minden feltétel egy egyenlet, a fokszám a feltételek száma mínusz egy. Kézzel kicsiben, MATLAB-ban syms és solve, végül két ív C¹-folytonos csatlakoztatása."
+allapot: lecke
+kulcsszavak: [Hermite-ív, érintővektor, feltétel, egyenletrendszer, fokszám, syms, solve, diff, quiver, C0, C1, csatlakoztatás]
+forras: SzMV gyakorlófeladatok (2026) 5–9. · hermite2p2e.m · hermite_ivek_csatlakoztatasa.m
+---
+
+<Lecke>
+
+<Kartya cim="Pont és irány">
+A [17. leckében](/szmv-nullarol/interpolacios-gorbe) a görbe adott paraméterértékeknél adott **pontokon** ment át. Most azt is előírhatjuk, hogy egy pontban milyen **érintővektorral** haladjon: merre és milyen gyorsan.
+
+| feltétel | egyenlet |
+|---|---|
+| $t_i$-nél a $(p_x, p_y)$ ponton | $x(t_i) = p_x$, $y(t_i) = p_y$ |
+| $t_i$-nél az érintő $(v_x, v_y)$ | $x'(t_i) = v_x$, $y'(t_i) = v_y$ |
+
+<Valasztas valaszok={["harmadfokú", "másodfokú", "negyedfokú"]} helyes={0} miert={["", "Az 3 együttható, de 4 feltétel van.", "Az 5 együttható, eggyel több, mint ahány feltétel."]} magyarazat="Minden feltétel egy egyenlet koordinátánként. 4 feltétel → 4 ismeretlen (a₃, a₂, a₁, a₀) → harmadfokú.">
+Két pont és két érintővektor: milyen fokú polinomok kellenek?
+</Valasztas>
+</Kartya>
+
+<Kartya cim="Kicsiben, kézzel">
+Három feltétel az $x$ koordinátára: $x(0) = 0$, $x(1) = 2$, $x'(0) = 0$. Három feltétel, tehát másodfokú: $x(t) = at^2 + bt + c$, $x'(t) = 2at + b$.
+
+<SzamValasz helyes="2t^2" valtozok={["t"]} mezok={["x(t) ="]} tipp="x(0) = c = 0. x′(0) = b = 0. x(1) = a + b + c = 2." magyarazat="c = 0, b = 0, a = 2.">
+Mi az $x(t)$?
+</SzamValasz>
+
+<SzamValasz helyes="-2t^2+t+1" valtozok={["t"]} mezok={["y(t) ="]} tipp="y(0) = c = 1, y′(0) = b = 1, y(1) = a + 1 + 1 = 0." magyarazat="c = 1, b = 1, a = −2.">
+Az $y$-ra: $y(0) = 1$, $y(1) = 0$, $y'(0) = 1$. Mi az $y(t)$?
+</SzamValasz>
+</Kartya>
+
+<Kartya cim="Ellenőrzés">
+8. feladat: $P_1 = (-2, -2)$ a $0$-nál, $P_2 = (6, -2)$ az $1$-nél, az érintő a $0$-nál $(6, -4)$, az $1$-nél $(4, 4)$. A megoldás:
+
+$$
+x(t) = -6t^3 + 8t^2 + 6t - 2, \qquad y(t) = 4t^2 - 4t - 2
+$$
+
+<SzamValasz helyes={["4", "4"]} forma="vektor" tipp="x′(t) = −18t² + 16t + 6, y′(t) = 8t − 4." magyarazat="(−18 + 16 + 6, 8 − 4) = (4, 4). ✓">
+Ellenőrizd: mi az érintővektor $t = 1$-nél?
+</SzamValasz>
+</Kartya>
+
+<Kartya cim="MATLAB-ban">
+A laborkód (`hermite2p2e.m`) pontosan ezt csinálja: ismeretlen együtthatós polinom, deriválás, egyenletek, `solve`.
+
+```matlab
+syms a3 a2 a1 a0 t
+x(t) = a3*t^3 + a2*t^2 + a1*t + a0;
+xd(t) = diff(x(t));
+eqs = [x(0) == px(1), x(1) == px(2), xd(0) == vx(1), xd(1) == vx(2)];
+mx = solve(eqs, [a3 a2 a1 a0]);
+```
+
+<Valasztas valaszok={["xd(0) == vx(1)", "x(0) == vx(1)", "xd(0) = vx(1)"]} helyes={0} sym miert={["", "Az érintő a deriváltra vonatkozik, nem magára a görbére.", "Az egyenlet két egyenlőségjellel (==) írandó; egy = értékadás lenne."]}>
+Melyik egyenlet mondja ki, hogy a $0$-nál az érintő $x$ koordinátája `vx(1)`?
+</Valasztas>
+
+<Valasztas valaszok={["quiver(x0, y0, vx, vy, 0)", "plot(x0, y0, vx, vy)", "fplot(vx, vy)"]} helyes={0} sym miert={["", "A plot pontokat/vonalakat rajzol.", "Az fplot görbét rajzol."]} magyarazat="A 0 kikapcsolja az automatikus skálázást, így a nyíl a vektor valódi hosszával jelenik meg.">
+Melyik parancs rajzol vektort az $(x_0, y_0)$ pontból?
+</Valasztas>
+</Kartya>
+
+<Kartya cim="Próbáld ki">
+<HermiteIv
+  feltetelek={[{ t: 0, p: [-2, -2] }, { t: 1, p: [6, -2] }, { t: 0, v: [6, -4] }, { t: 1, v: [4, 4] }]}
+  nezet={[-4, 10, -6, 4]}
+/>
+
+<Valasztas valaszok={["A görbe elindul a nyíl irányába, és minél hosszabb a nyíl, annál messzebbre „lendül”", "Csak az irány számít, a hossz nem"]} helyes={0} miert={["", "A hossz is számít: az érintővektor a sebesség, a hosszabb nyíl nagyobb kilengést okoz."]}>
+Húzd a lila nyíl végét! Mit tapasztalsz?
+</Valasztas>
+</Kartya>
+
+<Kartya cim="Csatlakoztatás">
+Két ív **$C^1$-folytonosan** csatlakozik, ha a csatlakozási pontban
+- **ugyanott** van a két ív (ez magában a $C^0$), és
+- **ugyanaz** az érintővektoruk.
+
+Így a görbén nincs se szakadás, se törés.
+
+<SzamValasz helyes={["4", "4"]} forma="vektor" tipp="Az első ív (8. feladat) a t = 1-nél végződik, ott az érintő v₂.">
+9. feladat: a 8. feladat ívéhez csatlakozó második ívnek mi legyen a **kezdő** érintővektora?
+</SzamValasz>
+</Kartya>
+
+<Kartya cim="A második ív">
+A második ív feltételei a $[0, 2]$ tartományon: $t = 0$: pont $(6, -2)$, érintő $(4, 4)$; $t = 2$: pont $(14, -4)$, érintő $(3, 0)$. A megoldás:
+
+$$
+x(t) = -\tfrac14 t^3 + \tfrac12 t^2 + 4t + 6, \qquad y(t) = \tfrac32 t^3 - \tfrac{11}{2}t^2 + 4t - 2
+$$
+
+<SzamValasz helyes={["14", "-4"]} forma="vektor" tipp="Helyettesíts t = 2-t." magyarazat="x(2) = −2 + 2 + 8 + 6 = 14, y(2) = 12 − 22 + 8 − 2 = −4. ✓">
+Ellenőrizd: hol van a második ív $t = 2$-nél?
+</SzamValasz>
+
+<HermiteIv
+  feltetelek={[{ t: 0, p: [-2, -2] }, { t: 1, p: [6, -2] }, { t: 0, v: [6, -4] }, { t: 1, v: [4, 4] }]}
+  masodik={{ t1: 2, veg: [14, -4], vegV: [3, 0] }}
+  nezet={[-4, 16, -7, 4]}
+/>
+</Kartya>
+
+<Kartya cim="Röviden">
+<Osszefoglalo>
+- Pont: $x(t_i) = p_x$, $y(t_i) = p_y$. Érintő: $x'(t_i) = v_x$, $y'(t_i) = v_y$. $n$ feltétel → $(n-1)$-edfokú polinom.
+- MATLAB: `syms`, `diff`, egyenletek `==`-vel, `solve`, `fplot(hx, hy, [t0 t1])`, vektor `quiver(…, 0)`.
+- $C^1$ csatlakozás: a második ív kezdőpontja és kezdő érintője = az első ív végpontja és végpontbeli érintője.
+</Osszefoglalo>
+</Kartya>
+
+</Lecke>

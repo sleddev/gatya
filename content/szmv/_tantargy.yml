@@ -2,12 +2,12 @@ cim: Számítógépes matematika és vizualizáció
 rovid: SzMV
 szin: '#AD5D08'
 szin_sotet: '#F0A54A'
-oktato: laborgyakorlat · GeoGebra
+oktato: laborgyakorlat · GeoGebra, majd MATLAB
 sorrend: 3
 leiras: >-
-  A laborok GeoGebrában dolgoznak: relációk, függvények illesztése és vizsgálata
-  (gyökök, szélsőértékek, érintők), vektorműveletek a síkon és a térben, valamint
-  paraméteres és implicit görbék.
-  Az oldalak a gyakorlati jegyzetek (relations.pdf, functions.pdf, vector
-  operations.pdf) és a .ggb fájlok anyagát dolgozzák fel, mindegyik mellett a
-  megfelelő GeoGebra-paranccsal.
+  Az első félév laborjai GeoGebrában dolgoztak: relációk, függvények illesztése és
+  vizsgálata (gyökök, szélsőértékek, érintők), vektorműveletek a síkon és a térben,
+  paraméteres és implicit görbék. A második félév (a 2. ZH anyaga) MATLAB-ban
+  folytatódik: Hermite-ívek érintővektorokkal és csatlakoztatásuk, Bézier-görbék,
+  felületek és síkok. Az oldalak a gyakorlati jegyzetek, a .ggb és .m fájlok, valamint
+  a gyakorlófeladatok anyagát dolgozzák fel, mindegyik mellett a megfelelő paranccsal.

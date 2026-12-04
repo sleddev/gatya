@@ -1,0 +1,282 @@
+---
+cim: Szemantikus tábla (ítéletlogika)
+osszefoglalo: "Kielégíthetőség eldöntése gépiesen: a formulát α és β szabályokkal literálokra bontjuk; ha minden ág zárt, a formula kielégíthetetlen. Érvényesség és következmény vizsgálata táblával, helyesség és teljesség."
+kulcsszavak: [szemantikus tábla, tabló, α szabály, β szabály, literál, komplemens pár, zárt ág, nyitott ág, zárt tábla, kielégíthető, kielégíthetetlen, érvényes, logikai következmény, helyesség, teljesség]
+forras: eloadas05-2026.pdf 31–55. dia · eloadas05b-2026 (második nekifutás) · gyak05-2026.pdf 6–12. dia
+---
+
+<LogikaTerkep />
+
+Eddig a kielégíthetőséget igazságtáblával döntöttük el. Ez $n$ betűnél $2^n$ sor, és elsőrendű formulákra nem is működik. A **szemantikus tábla** (tabló) okosabb: a formulát addig bontja, amíg csak literálok maradnak, és közben az esetekre ágazik szét.
+
+## Az alapötlet: literálhalmazok
+
+<Definicio cim="literál, komplemens pár">
+**Literál** egy atomi formula (pozitív literál) vagy egy atomi formula tagadása (negatív literál). **Komplemens pár:** $A$ és $\neg A$.
+</Definicio>
+
+<Tetel>
+Literálok egy halmaza pontosan akkor kielégíthető, ha nincs benne komplemens pár.
+</Tetel>
+
+Ha nincs benne komplemens pár, a modell le is olvasható: ami ponáltan szerepel, legyen igaz, ami tagadva, hamis. Például $\{p, \neg q, r\}$ modellje $p = 1, q = 0, r = 1$.
+
+A tábla tehát egy formulahalmazt egyszerűbb formulahalmazokra cserél, amíg literálhalmazokhoz nem ér.
+
+<Pelda cim="kielégíthető-e p ∧ (¬q ∨ ¬p)?">
+- $\{p \wedge (\neg q \vee \neg p)\}$ — α ($\wedge$)
+  - $\{p,\ \neg q \vee \neg p\}$ — β ($\vee$), két ág:
+    - $\{p, \neg q\}$ — **nyitott**
+    - $\{p, \neg p\}$ — **zárt** ($p$, $\neg p$)
+
+A formula akkor kielégíthető, ha $\{p, \neg q\}$ vagy $\{p, \neg p\}$ kielégíthető. Az első igen: **kielégíthető**, egy modell $p = 1, q = 0$.
+</Pelda>
+
+<Pelda cim="kielégíthető-e (p ∨ q) ∧ (¬p ∧ ¬q)?">
+- $\{(p \vee q) \wedge (\neg p \wedge \neg q)\}$ — α
+  - $\{p \vee q,\ \neg p \wedge \neg q\}$ — α
+    - $\{p \vee q,\ \neg p,\ \neg q\}$ — β
+      - $\{p, \neg p, \neg q\}$ — **zárt**
+      - $\{q, \neg p, \neg q\}$ — **zárt**
+
+Minden ág zárt: **kielégíthetetlen**.
+</Pelda>
+
+## A szabályok
+
+| α („és”) | $\alpha_1$ | $\alpha_2$ |
+|---|---|---|
+| $\neg\neg A_1$ | $A_1$ | |
+| $A_1 \wedge A_2$ | $A_1$ | $A_2$ |
+| $\neg(A_1 \vee A_2)$ | $\neg A_1$ | $\neg A_2$ |
+| $\neg(A_1 \supset A_2)$ | $A_1$ | $\neg A_2$ |
+
+| β („vagy”) | $\beta_1$ | $\beta_2$ |
+|---|---|---|
+| $\neg(B_1 \wedge B_2)$ | $\neg B_1$ | $\neg B_2$ |
+| $B_1 \vee B_2$ | $B_1$ | $B_2$ |
+| $B_1 \supset B_2$ | $\neg B_1$ | $B_2$ |
+
+- **α** formulánál **bővítjük** a halmazt: mindkét rész ugyanarra az ágra kerül.
+- **β** formulánál **elágazunk**: az egyik ágra $\beta_1$, a másikra $\beta_2$ kerül.
+- A felbontott formula kikerül a halmazból.
+
+<Tipp cim="így jegyezd meg">
+Kérdezd meg: mikor **igaz** a formula? Ha mindkét részének igaznak kell lennie, α. Ha elég az egyiknek, β. A $\neg(A \supset B)$ például csak akkor igaz, ha $A$ igaz **és** $B$ hamis: α. Az $A \supset B$ igaz, ha $A$ hamis **vagy** $B$ igaz: β.
+</Tipp>
+
+A táblázatban nincs $\equiv$: előbb fejezd ki, $A \equiv B \Leftrightarrow (A \supset B) \wedge (B \supset A)$ ([Műveletek kifejezése](/logika/kifejezhetoseg)).
+
+<Besorolo
+  cim="α vagy β?"
+  opciok={["α", "β"]}
+  elemek={[
+    { kerdes: "¬(p ∨ q)", helyes: 0, miert: "Mindkettőnek hamisnak kell lennie: ¬p és ¬q." },
+    { kerdes: "¬(p ∧ q)", helyes: 1, miert: "Elég, ha az egyik hamis: ¬p vagy ¬q." },
+    { kerdes: "p ⊃ q", helyes: 1, miert: "¬p vagy q." },
+    { kerdes: "¬(p ⊃ q)", helyes: 0, miert: "p és ¬q." },
+    { kerdes: "¬¬p", helyes: 0, miert: "A kettős tagadás α, egyetlen résszel: p." },
+    { kerdes: "p ∨ ¬q", helyes: 1, miert: "Diszjunkció: elágazás." }
+  ]}
+/>
+
+### Az eljárás
+
+<Lepesek>
+<Lepes>
+A gyökér címkéje $\{\Phi\}$, a vizsgált formula (vagy formulahalmaz).
+</Lepes>
+<Lepes>
+Válassz egy még meg nem jelölt levelet. Ha csak literálok vannak rajta, jelöld meg: **zárt**, ha van benne komplemens pár, különben **nyitott**.
+</Lepes>
+<Lepes>
+Különben válassz rajta egy nem literál formulát, és bontsd fel az α vagy β szabály szerint.
+</Lepes>
+<Lepes>
+A **tábla zárt**, ha minden levele zárt; különben nyitott.
+</Lepes>
+</Lepesek>
+
+<Tetel cim="a módszer helyes és teljes">
+Legyen $\mathcal{T}$ az $A$ formula egy táblája. $A$ pontosan akkor kielégíthetetlen, ha $\mathcal{T}$ zárt.
+1. Ha $\mathcal{T}$ zárt, akkor $A$ kielégíthetetlen. (**helyesség**)
+2. Ha $A$ kielégíthetetlen, akkor $\mathcal{T}$ zárt. (**teljesség**)
+</Tetel>
+
+Miért működik? Egy csúcs formulahalmaza pontosan akkor kielégíthető, ha **valamelyik** gyereké az. Az α-nál ez az egyetlen gyerek, a β-nál a kettő közül legalább az egyik. Így a kielégíthetőség a levelekig öröklődik: ha egy levél nyitott, a gyökér is kielégíthető, ha mind zárt, egyik sem.
+
+<Megjegyzes cim="helyes, de nem teljes: a „bizarr” eljárás">
+„Ha a bemenet pontosan $A \wedge \neg A$ alakú, válaszold, hogy kielégíthetetlen, különben azt, hogy nem.” Ez az eljárás **helyes**: ha azt mondja, kielégíthetetlen, az igaz. De **nem teljes**: a $p \wedge \neg p \wedge q$-ra rosszul válaszol. A helyesség önmagában kevés, a kettő együtt érdekes.
+</Megjegyzes>
+
+A tábla nem egyértelmű: más sorrendben más (de ugyanúgy zárt vagy nyitott) táblát kapunk. **Érdemes előbb az α formulákat felbontani**, mert azok nem ágaztatnak, így kisebb lesz a tábla.
+
+<Tipp cim="rövidebb írásmód">
+Nem kell minden csúcsba lemásolni az egész halmazt. Elég csak az új formulákat beírni: egy levél halmaza az odavezető út összes (még fel nem bontott) formulája. A ZH-n így gyorsabb.
+</Tipp>
+
+## Próbáld ki
+
+Kattints egy formulára egy nyitott levélben, és mondd meg, milyen típusú. A komplemens párt tartalmazó levél magától bezárul.
+
+<TablaEpito formula="(p ⊃ q) ∧ p ∧ ¬q" />
+
+<TablaEpito formula="(p ∨ q) ∧ (p ⊃ r) ∧ ¬r" />
+
+## Érvényesség és következmény táblával
+
+A tábla kielégíthetetlenséget vizsgál, de minden más kérdés erre vezethető vissza:
+
+| kérdés | erre építjük a táblát | a válasz igen, ha |
+|---|---|---|
+| kielégíthető-e $A$? | $\{A\}$ | a tábla **nyitott** |
+| érvényes-e $A$? | $\{\neg A\}$ | a tábla **zárt** |
+| $\Gamma \models A$? | $\Gamma \cup \{\neg A\}$ | a tábla **zárt** |
+
+A harmadik sor: a következmény azt jelenti, hogy nincs olyan interpretáció, amelyben a premisszák igazak, a konklúzió hamis ([Logikai következmény](/logika/logikai-kovetkezmeny)). Ha a tábla mégis nyitott, a nyitott ág egy **ellenpélda**.
+
+<Pelda cim="az előadásról: a disztributivitás egyik iránya érvényes">
+Érvényes-e $X \vee (Y \wedge Z) \supset (X \vee Y) \wedge (X \vee Z)$? Tagadjuk, és csak az új formulákat írjuk be:
+
+- $\neg\big(X \vee (Y \wedge Z) \supset (X \vee Y) \wedge (X \vee Z)\big)$ — α
+  - $X \vee (Y \wedge Z)$, $\neg((X \vee Y) \wedge (X \vee Z))$ — β az elsőre
+    - $X$ — β a másodikra
+      - $\neg(X \vee Y)$, azaz $\neg X, \neg Y$ — **zárt** ($X$, $\neg X$)
+      - $\neg(X \vee Z)$, azaz $\neg X, \neg Z$ — **zárt** ($X$, $\neg X$)
+    - $Y \wedge Z$, azaz $Y, Z$ — β
+      - $\neg X, \neg Y$ — **zárt** ($Y$, $\neg Y$)
+      - $\neg X, \neg Z$ — **zárt** ($Z$, $\neg Z$)
+
+A tagadás táblája zárt, tehát a formula érvényes.
+</Pelda>
+
+<TablaEpito formulak={["p ⊃ q", "q ⊃ r", "¬(p ⊃ r)"]}>
+A láncszabály: $p \supset q,\ q \supset r \models p \supset r$? A gyökérben a premisszák és a konklúzió tagadása áll.
+</TablaEpito>
+
+## Feladatok a gyakorlatról
+
+<Feladat cim="7.I.21 (a)">
+Fennáll-e: $X \supset \neg Y \models X \supset (Y \supset Z)$?
+
+<Megoldas>
+Gyökér: $\{X \supset \neg Y,\ \neg(X \supset (Y \supset Z))\}$.
+
+- α a másodikra: $X$, $\neg(Y \supset Z)$; újra α: $Y$, $\neg Z$.
+- A halmaz most $\{X \supset \neg Y, X, Y, \neg Z\}$. β az $X \supset \neg Y$-ra:
+  - $\neg X$ — **zárt** ($X$)
+  - $\neg Y$ — **zárt** ($Y$)
+
+A tábla zárt: **fennáll**.
+</Megoldas>
+</Feladat>
+
+<Feladat cim="7.I.21 (b)">
+Fennáll-e: $\neg X \vee Y,\ Z \supset \neg Y \models X \supset \neg Z$?
+
+<Megoldas>
+Gyökér: $\{\neg X \vee Y,\ Z \supset \neg Y,\ \neg(X \supset \neg Z)\}$. α: $X$, $\neg\neg Z$, majd α: $Z$.
+
+- β a $\neg X \vee Y$-ra:
+  - $\neg X$ — **zárt** ($X$)
+  - $Y$ — β a $Z \supset \neg Y$-ra:
+    - $\neg Z$ — **zárt** ($Z$)
+    - $\neg Y$ — **zárt** ($Y$)
+
+**Fennáll.**
+</Megoldas>
+</Feladat>
+
+<Feladat cim="7.I.21 (c)">
+Fennáll-e: $(X \vee Y) \supset (Z \wedge U),\ (U \vee V) \supset W \models X \supset W$?
+
+<Megoldas>
+α a konklúzió tagadására: $X$, $\neg W$.
+
+- β a $(X \vee Y) \supset (Z \wedge U)$-ra:
+  - $\neg(X \vee Y)$, α: $\neg X, \neg Y$ — **zárt** ($X$)
+  - $Z \wedge U$, α: $Z, U$ — β a $(U \vee V) \supset W$-re:
+    - $\neg(U \vee V)$, α: $\neg U, \neg V$ — **zárt** ($U$)
+    - $W$ — **zárt** ($\neg W$)
+
+**Fennáll.**
+</Megoldas>
+</Feladat>
+
+<Feladat cim="7.I.21 (d)">
+Fennáll-e: $X \supset Y,\ \neg Z \supset \neg Y,\ \neg Z \vee \neg U \models U \supset \neg X$?
+
+<Megoldas>
+α a konklúzió tagadására: $U$, $\neg\neg X$, majd $X$.
+
+- β az $X \supset Y$-ra: $\neg X$ — **zárt**; $Y$:
+  - β a $\neg Z \supset \neg Y$-ra: $\neg Y$ — **zárt**; $\neg\neg Z$, azaz $Z$:
+    - β a $\neg Z \vee \neg U$-ra: $\neg Z$ — **zárt** ($Z$); $\neg U$ — **zárt** ($U$)
+
+**Fennáll.**
+</Megoldas>
+</Feladat>
+
+<Feladat cim="2.7">
+Igazold: $\models (A \supset B) \vee (B \supset C)$.
+
+<Megoldas>
+A tagadás táblája: $\neg((A \supset B) \vee (B \supset C))$ — α: $\neg(A \supset B)$, $\neg(B \supset C)$ — α mindkettőre: $A, \neg B, B, \neg C$. Egyetlen ág, és **zárt** ($B$, $\neg B$). Tehát érvényes.
+
+Érdekes: ez a formula azt mondja, hogy „$A$-ból következik $B$, vagy $B$-ből következik $C$”, bármit is jelentsenek. Az implikáció nem okozatiságot fejez ki.
+</Megoldas>
+</Feladat>
+
+<Feladat cim="2.9">
+Igazold: $(A \wedge B) \supset C \models (A \supset C) \vee (B \supset C)$.
+
+<Megoldas>
+Gyökér: $\{(A \wedge B) \supset C,\ \neg((A \supset C) \vee (B \supset C))\}$. α, majd α kétszer: $A, \neg C, B, \neg C$.
+
+- β az $(A \wedge B) \supset C$-re:
+  - $\neg(A \wedge B)$ — β: $\neg A$ **zárt**, $\neg B$ **zárt**
+  - $C$ — **zárt** ($\neg C$)
+
+**Fennáll.**
+</Megoldas>
+</Feladat>
+
+<Feladat cim="8.I.6 (c)">
+Igazold szemantikus táblával, hogy logikai törvény: $((X \supset Y) \supset X) \supset (X \vee Y)$.
+
+<Megoldas>
+A tagadás: α: $(X \supset Y) \supset X$ és $\neg(X \vee Y)$; α: $\neg X, \neg Y$.
+
+- β a $(X \supset Y) \supset X$-re:
+  - $\neg(X \supset Y)$, α: $X, \neg Y$ — **zárt** ($X$, $\neg X$)
+  - $X$ — **zárt** ($\neg X$)
+
+Zárt, tehát érvényes.
+</Megoldas>
+</Feladat>
+
+<Feladat cim="7.I.23 (b)">
+Helyes-e a következtetés? *Ha a 2 prímszám, akkor a 2 a legkisebb prímszám. Ha a 2 a legkisebb prímszám, akkor az 1 nem prímszám. Az 1 nem prímszám. Tehát a 2 prímszám.*
+
+<Megoldas>
+Jelölés: $p$: a 2 prím, $q$: a 2 a legkisebb prím, $r$: az 1 nem prím. Kérdés: $p \supset q,\ q \supset r,\ r \models p$?
+
+Gyökér: $\{p \supset q,\ q \supset r,\ r,\ \neg p\}$.
+
+- β a $p \supset q$-ra: $\neg p$ ág: β a $q \supset r$-re:
+  - $\neg q$: $\{r, \neg p, \neg q\}$ — **nyitott**
+
+Van nyitott ág, tehát a következtetés **nem helyes**, bár a konklúzió történetesen igaz. Ellenpélda a nyitott ágból: $p = 0, q = 0, r = 1$: minden premissza igaz, a konklúzió hamis. Ez „a következmény állításából az előtagra” típusú hiba.
+</Megoldas>
+</Feladat>
+
+<TablaEpito formulak={["p ⊃ q", "q ⊃ r", "r", "¬p"]}>
+Rakd össze te is a 7.I.23 (b) tábláját!
+</TablaEpito>
+
+<Osszefoglalo>
+- **α** (mindkettő kell): $\neg\neg A$, $A \wedge B$, $\neg(A \vee B)$, $\neg(A \supset B)$. **β** (elég az egyik): $\neg(A \wedge B)$, $A \vee B$, $A \supset B$.
+- Ág **zárt**, ha van benne komplemens pár; a **tábla zárt**, ha minden ága zárt, és ez pontosan akkor van, ha a gyökér kielégíthetetlen (helyesség + teljesség).
+- Érvényesség: $\neg A$ táblája zárt. Következmény: $\Gamma \cup \{\neg A\}$ táblája zárt. Nyitott ág = modell, illetve ellenpélda.
+- Előbb az α-kat bontsd: kisebb lesz a tábla.
+</Osszefoglalo>

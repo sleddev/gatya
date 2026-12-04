@@ -1,0 +1,99 @@
+---
+cim: Tábla kvantorokkal
+osszefoglalo: "A γ (univerzális) és δ (egzisztenciális) szabály: δ-hoz mindig új konstans, γ-t minden konstanssal fel kell írni. Érvényesség és következmény elsőrendű táblával, ellenpélda a nyitott ágból."
+allapot: lecke
+kulcsszavak: [szemantikus tábla, γ szabály, δ szabály, új konstans, paraméter, univerzális formula, egzisztenciális formula, végtelen ág, ellenpélda]
+forras: eloadas05-2026.pdf 57–84. dia · eloadas06-2026.pdf 2–16. dia · gyak05-2026.pdf 13–20. dia
+---
+
+<Lecke>
+
+<Kartya cim="Két új fajta formula">
+Kvantorokkal két új eset jön:
+
+- **δ** („van olyan”): $\exists x A(x)$ és $\neg\forall x A(x)$. Adunk egy **nevet** annak az elemnek, amelyről szól: egy **új** konstanst ($a_1$, $a_2$, …), és $A(a_1)$-et írjuk be. A δ formula kikerül.
+- **γ** („minden”): $\forall x A(x)$ és $\neg\exists x A(x)$. **Bármelyik** már ismert konstansra igaz, így felírjuk vele: $A(a_1)$. A γ formula **megmarad**, mert később újabb konstansokra is kellhet.
+
+<Besorolo
+  opciok={["γ", "δ"]}
+  elemek={[
+    { kerdes: "∀x P(x)", helyes: 0, miert: "Minden elemre: γ." },
+    { kerdes: "∃x P(x)", helyes: 1, miert: "Van olyan: δ, új konstanssal." },
+    { kerdes: "¬∃x P(x)", helyes: 0, miert: "Nincs olyan = mindenre ¬P: γ." },
+    { kerdes: "¬∀x P(x)", helyes: 1, miert: "Nem mindenre = van, amire ¬P: δ." }
+  ]}
+/>
+</Kartya>
+
+<Kartya cim="Miért új a δ konstansa?">
+A gyökérben $\exists x \neg P(x)$ és $\exists x P(x)$ áll. Ez kielégíthető: egy elem lehet $P$, egy másik nem.
+
+<Valasztas valaszok={["Mindkettőhöz a1: így ¬P(a1) és P(a1) lesz, zárt az ág", "Az elsőhöz a1, a másodikhoz a2: ¬P(a1), P(a2), nyitott az ág"]} helyes={1} miert={["A tábla zárt lenne, pedig a formula kielégíthető. Ez a hiba: két „van olyan” nem biztos, hogy ugyanarról az elemről szól.", ""]}>
+Melyik a helyes?
+</Valasztas>
+
+Ez az előadás 2. tanulsága: **különböző** δ formulákhoz **különböző** új konstans kell.
+</Kartya>
+
+<Kartya cim="Miért marad meg a γ?">
+A $\forall x(P(x) \vee Q(x))$ minden elemre szól. Ha később jön egy új konstans ($a_2$), arra is fel kell írni.
+
+<Valasztas valaszok={["Csak a1-re, mert az volt előbb", "a1-re és a2-re is"]} helyes={1} miert={["Akkor nem vennénk észre egy esetleges ellentmondást az a2-vel.", ""]}>
+Az ágon már van $a_1$ és $a_2$. Mely konstansokra írjuk fel a $\forall x(P(x) \vee Q(x))$-et?
+</Valasztas>
+
+<Tipp cim="a sorrend">
+Komplemens pár → α, β, δ → végül a γ **minden** konstanssal. Ha a γ már semmi újat nem ad, és nincs komplemens pár, az ág nyitott.
+</Tipp>
+</Kartya>
+
+<Kartya cim="Az első elsőrendű tábla">
+<TablaEpito elsorendu formula="¬(∀x (P(x) ⊃ Q(x)) ⊃ (∀x P(x) ⊃ ∀x Q(x)))">
+Érvényes-e $\forall x(P(x) \supset Q(x)) \supset (\forall x P(x) \supset \forall x Q(x))$? A gyökérben a tagadása áll. Tipp: α-k után a δ hozza az $a_1$-et, utána a két γ.
+</TablaEpito>
+</Kartya>
+
+<Kartya cim="Felcserélhetők-e a kvantorok?">
+<TablaEpito elsorendu formula="¬(∃x ∀y Q(x, y) ⊃ ∀y ∃x Q(x, y))">
+7.P.5 (c): logikai törvény-e $\exists x \forall y\, Q(x, y) \supset \forall y \exists x\, Q(x, y)$?
+</TablaEpito>
+
+<Valasztas valaszok={["Igen, a megfordítás is törvény", "Nem: ∀y ∃x Q(x, y) ⊃ ∃x ∀y Q(x, y) nem törvény"]} helyes={1} miert={["Gondolj a „szeret” relációra: mindenkit szeret valaki, de nincs olyan, aki mindenkit szeretne.", ""]}>
+És fordítva?
+</Valasztas>
+</Kartya>
+
+<Kartya cim="Nyitott ág, ellenpélda">
+<TablaEpito elsorendu formula="¬(∀x P(x) ∨ ∃x R(x) ⊃ ∀x (P(x) ∨ R(x)))">
+7.P.5 (e): logikai törvény-e $\forall x P(x) \vee \exists x R(x) \supset \forall x(P(x) \vee R(x))$? (A $\vee$ erősebben köt a $\supset$-nál.)
+</TablaEpito>
+
+<Valasztas valaszok={["Két elem: az egyik R, a másik se nem P, se nem R", "Egyetlen elem, amely P", "Nincs ellenpélda"]} helyes={0} miert={["", "Ebben az előtag és az utótag is igaz.", "A nyitott ág épp egy ellenpélda."]} magyarazat="Az előtag igaz, mert van R-es elem. Az utótag hamis, mert a másik elem se nem P, se nem R.">
+Mit olvasol ki a nyitott ágból?
+</Valasztas>
+</Kartya>
+
+<Kartya cim="Következtetés kvantorokkal">
+7.P.17 (m): *A bizottság minden tagja gazdag és republikánus. A bizottság néhány tagja öreg. Tehát vannak öreg republikánusok.*
+
+<TablaEpito elsorendu formulak={["∀x (B(x) ⊃ G(x) ∧ R(x))", "∃x (B(x) ∧ O(x))", "¬∃x (O(x) ∧ R(x))"]}>
+Premisszák és a tagadott konklúzió. Helyes a következtetés?
+</TablaEpito>
+</Kartya>
+
+<Kartya cim="Végtelen ág">
+<Valasztas valaszok={["Zárt lesz", "Nyitott és véges", "Végtelen: mindig új konstans jön"]} helyes={2} miert={["Nincs benne tagadás, nem lesz komplemens pár.", "A γ minden új konstansra ad egy új δ-t.", ""]} magyarazat="γ: ∃y p(a1, y); δ: p(a1, a2); γ: ∃y p(a2, y); δ: p(a2, a3); … A végtelen ág nyitottnak számít. Elsőrendben ezért a tábla nem mindig áll meg.">
+Mi lesz a $\forall x \exists y\, p(x, y)$ táblájával?
+</Valasztas>
+</Kartya>
+
+<Kartya cim="Röviden">
+<Osszefoglalo>
+- **δ** ($\exists$, $\neg\forall$): **új** konstanssal felírni, a formula kikerül. Minden δ-hoz másik konstans.
+- **γ** ($\forall$, $\neg\exists$): **minden** konstanssal felírni, a formula marad.
+- Sorrend: komplemens pár, α, β, δ, végül γ minden konstanssal.
+- Nyitott ág → ellenpélda: az univerzum a konstansok, a literálok adják a relációkat. Az ág végtelen is lehet.
+</Osszefoglalo>
+</Kartya>
+
+</Lecke>

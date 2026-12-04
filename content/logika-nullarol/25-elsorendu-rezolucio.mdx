@@ -1,0 +1,94 @@
+---
+cim: Elsőrendű rezolúció
+osszefoglalo: "Rezolúció változós klózokkal: átnevezés, kiválasztás, egyesítés, végrehajtás. Teljes levezetések a gyakorlat feladataira, és egy mondatokból induló következtetés végig."
+allapot: lecke
+kulcsszavak: [elsőrendű rezolúció, rezolvens, átnevezés, kiválasztás, egyesítés, mgu, Skolem-alak, következmény, cáfolat]
+forras: eloadas09-2026.pdf 47–76. dia · gyak09-10-2026.pdf 14–37. dia
+---
+
+<Lecke>
+
+<Kartya cim="Négy lépés">
+Két elsőrendű klóz rezolvense:
+
+<Lepesek>
+<Lepes>
+**Átnevezés:** a két klóznak ne legyen közös változója.
+</Lepes>
+<Lepes>
+**Kiválasztás:** egy (vagy több) literál az egyikből, és egy (vagy több) ellentétes előjelű, azonos predikátumú a másikból.
+</Lepes>
+<Lepes>
+**Egyesítés:** keresd meg az mgu-t, amely a kiválasztottakat komplemens párrá teszi.
+</Lepes>
+<Lepes>
+**Végrehajtás:** a maradék literálokra alkalmazd az mgu-t: ez a rezolvens.
+</Lepes>
+</Lepesek>
+
+<Valasztas valaszok={["{Q(a, b)}", "{Q(x, b), Q(a, b)}", "Nem rezolválhatók"]} helyes={0} sym miert={["", "Az mgu ([x/a]) a maradékra is vonatkozik: Q(x, b)-ből Q(a, b) lesz, és a két egyforma literál egybeesik.", "¬P(x) és P(a) egyesíthető: [x/a]."]}>
+12.P.1 (a): mi a $\{\neg P(x), Q(x, b)\}$ és a $\{P(a), Q(a, b)\}$ rezolvense?
+</Valasztas>
+</Kartya>
+
+<Kartya cim="Miért kell átnevezni?">
+$\{p(f(x))\}$ és $\{\neg p(x)\}$: a két $x$ **nem ugyanaz**, mert minden klóz külön kvantált.
+
+<Valasztas valaszok={["Nem rezolválhatók: x és f(x) nem egyesíthető", "Átnevezés után (¬p(y)) az mgu [y/f(x)], a rezolvens □"]} helyes={1} miert={["Ez az átnevezés nélküli csapda.", ""]}>
+Rezolválhatók-e?
+</Valasztas>
+</Kartya>
+
+<Kartya cim="Egyszerre több literál">
+12.P.1 (d): $\{\neg P(x), \neg P(f(a))\}$ és $\{P(f(y))\}$.
+
+<Valasztas valaszok={["{¬P(f(a))}", "{¬P(x)}", "□"]} helyes={2} sym miert={["Ez akkor jön ki, ha csak a ¬P(x)-et választod.", "Ez akkor jön ki, ha csak a ¬P(f(a))-t választod.", ""]} magyarazat="Ha az első klózból mindkét literált kiválasztod, az mgu [x/f(a)][y/a] mindhármat P(f(a))-vá (illetve ¬P(f(a))-vá) teszi, és semmi nem marad.">
+Mi a legjobb rezolvens, ha az első klózból **mindkét** literált kiválasztod?
+</Valasztas>
+</Kartya>
+
+<Kartya cim="Első levezetés">
+1. Feladat: kielégíthetetlen-e $\forall x \forall y\big(p(x) \wedge (p(f(y)) \supset r(y)) \wedge \neg r(g(x, y))\big)$?
+
+<RezolucioMuhely klozok={["p(x)", "¬p(f(y)), r(y)", "¬r(g(x, y))"]} megoldas={[[1, [0], 2, [0]], [4, [0], 3, [0]]]}>
+A klózok már fel vannak írva. Jelölj ki egy literált két klózban: a widget elvégzi az átnevezést és kiírja az mgu-t.
+</RezolucioMuhely>
+</Kartya>
+
+<Kartya cim="Mondatokból">
+12.P.7: *Mindenki, aki tud olvasni, írástudó. A delfinek nem írástudók. Vannak intelligens delfinek. Tehát vannak olyan intelligens lények, akik nem tudnak olvasni.*
+
+$T$: tud olvasni, $Í$: írástudó, $D$: delfin, $I$: intelligens.
+
+<Valasztas valaszok={["{D(a)}, {I(a)}", "{D(x), I(x)}", "{D(f(x)), I(f(x))}"]} helyes={0} sym miert={["", "A ∃ nem hagyható el egyszerűen, x helyére új konstans kell.", "Előtte nincs ∀, ezért konstans kell, nem függvény."]}>
+Mi a $\exists x(D(x) \wedge I(x))$ Skolem-alakjának klózhalmaza?
+</Valasztas>
+
+<Valasztas valaszok={["{¬I(x), T(x)}", "{I(a), ¬T(a)}", "{¬I(x)}, {T(x)}"]} helyes={0} sym miert={["", "Ez maga a konklúzió (skolemizálva).", "¬I(x) ∨ T(x) egyetlen klóz."]}>
+A konklúzió $\exists x(I(x) \wedge \neg T(x))$. Mi a **tagadásának** klózhalmaza?
+</Valasztas>
+</Kartya>
+
+<Kartya cim="Fejezd be">
+<RezolucioMuhely klozok={["¬T(x), Í(x)", "¬D(x), ¬Í(x)", "D(a)", "I(a)", "¬I(x), T(x)"]} cimkek={["premissza", "premissza", "premissza (Skolem)", "premissza (Skolem)", "¬ konklúzió"]} megoldas={[[5, [0], 4, [0]], [6, [0], 1, [0]], [7, [0], 2, [1]], [8, [0], 3, [0]]]}>
+Vezesd le $\square$-t! Tipp: a tagadott konklúzióból indulj (5.).
+</RezolucioMuhely>
+</Kartya>
+
+<Kartya cim="Ahol kell a több literál">
+2. Feladat: $\forall z \forall x\big((\neg p(z, a) \vee \neg p(z, x) \vee \neg p(x, z)) \wedge (p(z, f(z)) \vee p(z, a)) \wedge (p(f(z), z) \vee p(z, a))\big)$
+
+<RezolucioMuhely klozok={["¬p(z, a), ¬p(z, x), ¬p(x, z)", "p(z, f(z)), p(z, a)", "p(f(z), z), p(z, a)"]} megoldas={[[1, [0, 1], 3, [0]], [2, [0], 4, [0]], [1, [0, 1, 2], 5, [0]]]}>
+Itt egy klózból több literált is ki kell jelölni. Tipp: az 1.-ből az első kettőt és a 3.-ból a $p(f(z), z)$-t.
+</RezolucioMuhely>
+</Kartya>
+
+<Kartya cim="Röviden">
+<Osszefoglalo>
+- Rezolvens: **átnevezés** (ne legyen közös változó), **kiválasztás**, **egyesítés** (mgu), **végrehajtás** a maradékon.
+- Egy klózból több, egymással egyesíthető literált is választhatsz; néha csak így jön ki $\square$.
+- Következmény: premisszák + **tagadott** konklúzió → prenex → Skolem → KNF → klózok → $\square$. Minden sorhoz: Res($i$, $j$) és mgu.
+</Osszefoglalo>
+</Kartya>
+
+</Lecke>

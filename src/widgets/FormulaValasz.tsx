@@ -48,6 +48,7 @@ export function FormulaValasz({
   tipp,
   magyarazat,
   kezdo = '',
+  jelek,
 }: {
   children?: ReactNode;
   /** the reference answer */
@@ -59,6 +60,8 @@ export function FormulaValasz({
   magyarazat?: ReactNode;
   /** starting text in the box */
   kezdo?: string;
+  /** only these connectives may appear in the answer, e.g. "¬∧" */
+  jelek?: string;
 }) {
   const ex = useExercise();
   const [src, setSrc] = useState(kezdo);
@@ -73,6 +76,18 @@ export function FormulaValasz({
     } catch (e) {
       setMsg(<ParseErrorView error={e} src={src} />);
       return;
+    }
+    if (jelek) {
+      const used = connectives(f).filter((c) => !jelek.includes(c));
+      if (used.length) {
+        ex.miss();
+        setMsg(
+          <Feedback kind="no">
+            Ebben a feladatban csak ezek a jelek szerepelhetnek: <b>{[...jelek].join(' ')}</b>. Kiváltandó még: {[...new Set(used)].join(' ')}.
+          </Feedback>
+        );
+        return;
+      }
     }
     const allowed = symbolsOf(target, elsorendu);
     const unknown = symbolsOf(f, elsorendu).filter((s) => !allowed.includes(s));
@@ -167,7 +182,9 @@ export function FormulaValasz({
     setMsg(<Feedback kind="no">{text}</Feedback>);
   };
 
-  const symbols = elsorendu ? ['¬', '∧', '∨', '⊃', '≡', '∀', '∃', '(', ')', ','] : ['¬', '∧', '∨', '⊃', '≡', '(', ')'];
+  const symbols = jelek
+    ? [...jelek, '(', ')']
+    : elsorendu ? ['¬', '∧', '∨', '⊃', '≡', '∀', '∃', '(', ')', ','] : ['¬', '∧', '∨', '⊃', '≡', '(', ')'];
 
   return (
     <div className="ex">
@@ -193,6 +210,19 @@ export function FormulaValasz({
       </DoneNote>
     </div>
   );
+}
+
+/** The logical connectives occurring in a formula (¬ ∧ ∨ ⊃ ≡). */
+function connectives(f: Formula, out: string[] = []): string[] {
+  if (f.t === 'not') {
+    out.push('¬');
+    connectives(f.a, out);
+  } else if (f.t === 'bin') {
+    out.push(f.op);
+    connectives(f.a, out);
+    connectives(f.b, out);
+  } else if (f.t === 'q') connectives(f.a, out);
+  return out;
 }
 
 const evalText = (f: Formula, row: Record<string, boolean>) => (evaluate(f, row) ? 'igaz (1)' : 'hamis (0)');

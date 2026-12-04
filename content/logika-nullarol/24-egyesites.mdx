@@ -1,0 +1,94 @@
+---
+cim: Egyesítés
+osszefoglalo: "Változós klózoknál a literálokat egy helyettesítéssel tesszük egyformává. A helyettesítés sorrendje, az egyesítési algoritmus lépésenként, és a két ok, amiért nem egyesíthető valami."
+allapot: lecke
+kulcsszavak: [helyettesítés, egyesítés, unifikáció, egyesítő, legáltalánosabb egyesítő, mgu, egyesítési algoritmus, előfordulás-ellenőrzés, függvényjel-ütközés, alaprezolúció]
+forras: eloadas09-2026.pdf 26–47. dia · gyak09-10-2026.pdf 2–13., 36. dia
+---
+
+<Lecke>
+
+<Kartya cim="A probléma">
+$\{p(x)\}$ és $\{\neg p(f(a))\}$ ellentmond egymásnak: a $p(x)$ **minden** $x$-re igaz (a klózok változói univerzálisak), tehát $x = f(a)$-ra is. De betű szerint nem komplemens pár.
+
+Megoldás: **helyettesítsünk**. $x$ helyére $f(a)$-t írva $\{p(f(a))\}$ és $\{\neg p(f(a))\}$ már rezolválható, és $\square$ jön ki.
+
+<Valasztas valaszok={["[x/f(a)]", "[f(a)/x]", "[x/a]"]} helyes={0} sym miert={["", "Fordítva: [változó/term], és csak változót lehet helyettesíteni.", "Akkor p(a) és ¬p(f(a)) lenne, az nem komplemens pár."]}>
+Melyik helyettesítés teszi a $p(x)$-et a $p(f(a))$-val egyformává?
+</Valasztas>
+</Kartya>
+
+<Kartya cim="A helyettesítés sorrendje">
+Az $[x_1/t_1][x_2/t_2]$ helyettesítést **balról jobbra** végezzük: előbb $x_1$ helyére $t_1$, aztán az **eredményben** $x_2$ helyére $t_2$.
+
+<Valasztas valaszok={["p(f(a), a)", "p(f(y), a)", "p(f(a), y)"]} helyes={0} sym miert={["", "Az [y/a] a második lépésben az f(y)-ban lévő y-ra is vonatkozik.", "Az y-t a második helyettesítés lecseréli."]}>
+Mi lesz a $p(x, y)$-ból a $[x/f(y)][y/a]$ helyettesítés után?
+</Valasztas>
+</Kartya>
+
+<Kartya cim="Egyesítő és mgu">
+Egy helyettesítés **egyesítő**, ha utána a literálok egyformák. Sok lehet, de a **legáltalánosabb** (mgu) a legjobb: csak annyit köt le, amennyit muszáj.
+
+A $\{p(x, f(y)),\ p(g(y), z)\}$-nek egyesítője $[x/g(a)][y/a][z/f(a)]$ és $[x/g(y)][z/f(y)]$ is. A második az mgu: abból egy további $[y/a]$-val az első is megkapható.
+</Kartya>
+
+<Kartya cim="Az algoritmus">
+<Lepesek>
+<Lepes>
+Keresd meg az **első** helyet (balról olvasva), ahol a két literál eltér.
+</Lepes>
+<Lepes>
+Ha ott az egyikben egy $x$ **változó** áll, a másikban egy $t$ term, amelyben **nincs** $x$: írd be $[x/t]$-t, és végezd el **mindenhol**.
+</Lepes>
+<Lepes>
+Ismételd, amíg a két literál egyforma nem lesz. Ha egy eltérésnél nem alkalmazható a 2. lépés: **nem egyesíthető**.
+</Lepes>
+</Lepesek>
+
+<Egyesito literalok={["p(x, f(x))", "p(a, z)"]}>
+1. feladat: egyesítsd lépésenként! A kiemelt rész az első eltérés.
+</Egyesito>
+</Kartya>
+
+<Kartya cim="Ütközés">
+Ha az első eltérésnél **két különböző függvényjel** (vagy konstans) áll, például $f(\dots)$ és $g(\dots)$, vagy $a$ és $b$, akkor semmilyen helyettesítés nem segít: **nem egyesíthető**.
+
+<Egyesito literalok={["p(x, f(x), z)", "p(y, z, c)"]}>
+2. feladat
+</Egyesito>
+</Kartya>
+
+<Kartya cim="Előfordulás-ellenőrzés">
+$\{p(x),\ p(f(x))\}$: ha $x$ helyére $f(x)$-et írnánk, $p(f(x))$ és $p(f(f(x)))$ lenne, és ez sosem ér véget. Változó helyére **nem** írhatunk olyan termet, amelyben ő maga szerepel (*occurs check*).
+
+<Egyesito literalok={["p(x, f(y), z)", "p(g(y, c), f(x), c)"]}>
+3. feladat
+</Egyesito>
+</Kartya>
+
+<Kartya cim="A nagy példa">
+<Egyesito literalok={["¬p(f(z, g(a, y)), h(z))", "¬p(f(f(u, v), w), h(f(a, b)))"]}>
+2.72. Példa (itt az $u$, $v$, $w$ is változó)
+</Egyesito>
+</Kartya>
+
+<Kartya cim="Még kettő">
+<Egyesito literalok={["p(a, x, f(g(y)))", "p(z, h(z, u), f(u))"]}>
+11.4 / 4.
+</Egyesito>
+
+<Egyesito literalok={["p(x, g(f(a)), f(x))", "p(f(a), y, y)"]}>
+11.4 / 2.
+</Egyesito>
+</Kartya>
+
+<Kartya cim="Röviden">
+<Osszefoglalo>
+- Helyettesítés: $[x/t]$, csak változót; több egymás után, balról jobbra.
+- Algoritmus: első eltérés → változó és őt nem tartalmazó term → $[x/t]$ mindenhol → újra.
+- Nem egyesíthető: két különböző függvényjel/konstans (ütközés), vagy $x$ és egy $x$-et tartalmazó term (előfordulás-ellenőrzés).
+- A kapott helyettesítés a **legáltalánosabb egyesítő** (mgu).
+</Osszefoglalo>
+</Kartya>
+
+</Lecke>

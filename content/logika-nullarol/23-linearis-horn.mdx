@@ -1,0 +1,96 @@
+---
+cim: Lineáris rezolúció és Horn-formulák
+osszefoglalo: "Rezolúciós stratégiák: lineáris rezolúció bázissal és oldalklózzal, minimális kielégíthetetlen részhalmaz, támogató halmaz, Horn-klózok és a gyors egységrezolúció (és a Prolog)."
+allapot: lecke
+kulcsszavak: [rezolúciós stratégia, lineáris rezolúció, bázis, oldalklóz, minimális kielégíthetetlen részhalmaz, támogató halmaz, set of support, Horn-klóz, Horn-formula, pozitív egységklóz, Prolog]
+forras: eloadas08-2026.pdf 35–64. dia · eloadas09-2026.pdf 14–23. dia
+---
+
+<Lecke>
+
+<Kartya cim="A sorrend számít">
+Ugyanabból a klózhalmazból sokféleképpen lehet rezolválni. Az előadás egyik példájában ugyanaz a cáfolat 9 és 11 lépés is lehet, egy másiknál a gép öt körön át több tucat fölösleges klózt gyárt. A **stratégiák** azt mondják meg, mit érdemes rezolválni.
+</Kartya>
+
+<Kartya cim="Lineáris rezolúció">
+Az első klóz a **bázis** (a halmaz bármely eleme). Minden további lépésben az **előző lépésben kapott** klózt rezolváljuk egy másikkal: ez az **oldalklóz**, ami lehet a halmaz eleme vagy egy korábban levezetett klóz.
+
+A levezetés így egyetlen „gerinc”.
+
+<RezolucioMuhely linearis klozok={["p, q", "¬p, q", "¬p, ¬q", "p, ¬q"]}>
+Kezdd a $\{p, q\}$ bázissal, és haladj lineárisan! Az utoljára kapott klóz ki van emelve: annak kell részt vennie a következő lépésben.
+</RezolucioMuhely>
+</Kartya>
+
+<Kartya cim="Teljes-e?">
+A lineáris rezolúció **helyes** (ami így levezethető, az rendesen is). Hogy **teljes** is, az nem nyilvánvaló, de igaz, ha jó bázist választunk:
+
+Ha a bázis benne van egy **minimális kielégíthetetlen részhalmazban** (amely kielégíthetetlen, de bármely valódi része már kielégíthető), akkor lineárisan is eljutunk $\square$-ig.
+
+<Valasztas valaszok={["{p, q}", "{s}", "{p, r}"]} helyes={2} sym miert={["Benne van a {{p, q}, {¬p, q}, {¬q}} minimális kielégíthetetlen részhalmazban.", "Benne van a {{s}, {¬s}} részhalmazban.", ""]} magyarazat="A {p, r} és a {¬p, ¬r} egyik minimális kielégíthetetlen részhalmaznak sem eleme: az ellentmondásért nem ők „felelősek”.">
+$\Sigma = \{\{p, q\}, \{\neg p, q\}, \{\neg q\}, \{p, r\}, \{\neg p, \neg r\}, \{s\}, \{\neg s\}\}$. Melyik klóz **nem** jó bázisnak a tétel szerint?
+</Valasztas>
+</Kartya>
+
+<Kartya cim="Honnan induljunk?">
+**Támogató halmaz** (*set of support*): a premisszák általában nem mondanak ellent egymásnak, az ellentmondás a **tagadott konklúzióval** jön. Ezért abból indulj, és mindig az ő „utódait” rezolváld tovább.
+
+<RezolucioMuhely linearis klozok={["¬Z, ¬W", "X", "Y", "¬X, ¬Y, Z", "¬X, W"]} cimkek={["¬ konklúzió", "premissza", "premissza", "premissza", "premissza"]}>
+12.I.8 (c) lineárisan, a tagadott konklúzióból (1.) indulva.
+</RezolucioMuhely>
+</Kartya>
+
+<Kartya cim="Horn-klóz">
+Egy klóz **Horn-klóz**, ha **legfeljebb egy** pozitív (nem tagadott) literál van benne. Egy klózhalmaz **Horn-formula**, ha minden klóza Horn-klóz.
+
+<Besorolo
+  opciok={["Horn-klóz", "nem Horn-klóz"]}
+  elemek={[
+    { kerdes: "{¬p, ¬r, s}", helyes: 0, miert: "Egy pozitív literál (s)." },
+    { kerdes: "{q}", helyes: 0, miert: "Egy pozitív literál." },
+    { kerdes: "{¬p, ¬s}", helyes: 0, miert: "Nulla pozitív literál is megengedett." },
+    { kerdes: "{p, q}", helyes: 1, miert: "Két pozitív literál." },
+    { kerdes: "{p, ¬q, r}", helyes: 1, miert: "Két pozitív literál: p és r." }
+  ]}
+/>
+</Kartya>
+
+<Kartya cim="Miért épp ezek?">
+A tipikus „szabályos” tudás pont ilyen:
+
+| állítás | klóz | pozitív literál |
+|---|---|---|
+| tény: $q$ | $\{q\}$ | 1 |
+| szabály: $p \wedge r \supset s$ | $\{\neg p, \neg r, s\}$ | 1 |
+| kérdés: $p \wedge s$? tagadva | $\{\neg p, \neg s\}$ | 0 |
+
+Így működik a **Prolog**: `s :- p, r.` a szabály, `q.` a tény, `?- p, s.` a kérdés.
+
+<Valasztas valaszok={["{¬q, p}", "{q, ¬p}", "{¬q, ¬p}"]} helyes={0} sym miert={["", "Ez p ⊃ q.", "Ez kérdés alakú klóz (egyik literálja sem pozitív), nem szabály."]}>
+A `p :- q.` Prolog-szabály ($q \supset p$) klóza:
+</Valasztas>
+</Kartya>
+
+<Kartya cim="Egységrezolúció">
+**Tétel:** egy Horn-formula pontosan akkor kielégíthetetlen, ha levezethető $\square$ úgy, hogy **minden lépésben az egyik klóz pozitív egységklóz** (egyetlen, nem tagadott literál).
+
+Ez valójában értékadás: a $\{q\}$ miatt $q$-nak igaznak **kell** lennie; ezzel egyszerűsítünk, és jönnek az újabb kényszerek.
+
+<RezolucioMuhely horn klozok={["p, ¬q", "q", "¬q, r", "¬p, ¬r, s", "¬p, ¬s"]}>
+Vezesd le $\square$-t úgy, hogy mindig az egyik klóz pozitív egységklóz legyen!
+</RezolucioMuhely>
+
+<Valasztas valaszok={["Kielégíthetetlen", "Kielégíthető: minden betű legyen hamis"]} helyes={1} miert={["Nem: egy klózban sincs olyan, ami kikényszerítené valaminek az igazságát.", ""]} magyarazat="Pozitív egységklóz nélkül minden Horn-klózban van tagadott literál, így a „minden hamis” interpretáció mindegyiket igazzá teszi.">
+Mi a helyzet, ha egy Horn-formulában **nincs** pozitív egységklóz?
+</Valasztas>
+</Kartya>
+
+<Kartya cim="Röviden">
+<Osszefoglalo>
+- **Lineáris:** mindig az előző lépés eredményét rezolváld tovább (oldalklózzal). Helyes, és teljes, ha a bázis egy minimális kielégíthetetlen részhalmazban van.
+- **Támogató halmaz:** a tagadott konklúzió klózaiból indulj.
+- **Horn-klóz:** legfeljebb egy pozitív literál (tény, szabály, kérdés). Horn-formulánál elég mindig pozitív egységklózzal rezolválni; ez lineáris időben megy.
+</Osszefoglalo>
+</Kartya>
+
+</Lecke>

@@ -1,0 +1,116 @@
+---
+cim: Skolem-alak és klózhalmaz
+osszefoglalo: "Szabályos átnevezés és variáns, prenex alak még egyszer, az egzisztenciális kvantorok eltüntetése Skolem-konstanssal és -függvénnyel, végül a klózhalmaz felírása."
+allapot: lecke
+kulcsszavak: [szabályos átnevezés, variáns, váz, változótiszta, prenex alak, Skolem-alak, skolemizálás, Skolem-függvény, Skolem-konstans, klóz, klózhalmaz]
+forras: eloadas06-2026.pdf 17–45. dia · eloadas07-2026.pdf 34–64. dia · gyak06-2025.pdf · gyak07-2026-javitott.pdf
+---
+
+<Lecke>
+
+<Kartya cim="Hova tartunk?">
+A rezolúció (a következő leckék) csak egyfajta bemenetet ismer: **klózok halmazát**. Egy tetszőleges formulából így jutunk oda:
+
+$$
+\text{formula} \to \text{prenex} \to \text{prenex KNF} \to \text{Skolem-alak} \to \text{klózhalmaz}
+$$
+
+Az első kettőt már láttad ([16. lecke](/logika-nullarol/kvantoros-torvenyek), [15. lecke](/logika-nullarol/normalformak)). Most egy kis ismétlés után jön az új rész.
+</Kartya>
+
+<Kartya cim="Szabályos átnevezés">
+Kötött változót szabad átnevezni, de csak **szabályosan**: az új név ne legyen szabad változó a formulában, és ne kerüljön egy azonos nevű kvantor hatáskörébe.
+
+<Valasztas valaszok={["∀x(P(x) ∧ R(y)): x → y", "∀x(P(x) ∧ ∃y R(x, y)): x → y", "∀x(P(x) ∧ ∃y R(y)): x → y"]} helyes={2} sym miert={["Az y szabad: átnevezés után „befogná” a kvantor, más lenne a jelentés.", "Az R(x, y)-ban az x a ∃y hatáskörében van; átnevezve R(y, y) lenne belőle.", ""]}>
+Melyik átnevezés szabályos?
+</Valasztas>
+</Kartya>
+
+<Kartya cim="Változótiszta alak">
+**Változóiban tiszta** a formula, ha egy változó nem fordul elő szabadon és kötötten is, és minden kvantornak saját változója van. A szabad változókhoz **nem** nyúlunk.
+
+<FormulaValasz elsorendu mod="tiszta" kezdo="∀x (∃x ¬P(c, x) ∨ ∃y Q(x, y) ∧ ∃x S(x, c) ⊃ R(x))" helyes="∀x (∃v ¬P(c, v) ∨ ∃y Q(x, y) ∧ ∃z S(z, c) ⊃ R(x))" tipp="A külső ∀x köti a Q(x, y) és az R(x) x-ét. A két belső ∃x-nek adj más nevet (pl. v és z).">
+6. feladatsor, 1. c): hozd változótiszta alakra!
+</FormulaValasz>
+</Kartya>
+
+<Kartya cim="Prenex még egyszer">
+Emlékeztető: a kvantort kihozhatod, ha a változója nem szabad a másik oldalon. Az implikáció **előtagjából** kihozott kvantor **megfordul**.
+
+<FormulaValasz elsorendu mod="prenex" kezdo="∀x P(x) ⊃ ¬∃x P(x) ∨ Q(x, c)" helyes="∃y ∀z (P(y) ⊃ ¬P(z) ∨ Q(x, c))" tipp="A Q(x, c)-ben az x szabad! Előbb nevezd át a kötött x-eket (y, z), aztán ¬∃z P(z) ⇔ ∀z ¬P(z), végül hozd ki a kvantorokat.">
+2.13 (a): hozd prenex alakra!
+</FormulaValasz>
+</Kartya>
+
+<Kartya cim="Skolem: konstans">
+A rezolúcióhoz **csak univerzális** kvantorok maradhatnak. A $\exists$-et nem lehet ekvivalens módon eltüntetni, de **kielégíthetőség szempontjából** igen.
+
+$\exists x \forall y\, P(x, y)$: van egy elem, amely mindenkivel $P$-relációban áll. Adjunk neki nevet: legyen $a$ egy **új konstans**.
+
+$$
+\exists x \forall y\, P(x, y) \to \forall y\, P(a, y)
+$$
+
+<Valasztas valaszok={["Ugyanazt jelentik (ekvivalensek)", "Nem ekvivalensek, de egyszerre kielégíthetők"]} helyes={1} miert={["A második többet mond: hogy épp az a nevű elem ilyen. Egy interpretációban, ahol a máshova mutat, a második hamis lehet, az első igaz.", ""]}>
+Mi a viszony a két formula között?
+</Valasztas>
+</Kartya>
+
+<Kartya cim="Skolem: függvény">
+$\forall x \exists y\, P(x, y)$: **minden** $x$-hez van egy (akár más és más) $y$. Egy konstans nem elég, de egy **függvény** igen: $f(x)$ jelölje az $x$-hez tartozó $y$-t.
+
+$$
+\forall x \exists y\, P(x, y) \to \forall x\, P(x, f(x))
+$$
+
+**A szabály:** a $\exists y$ helyére egy új függvényjel kerül, amelynek az argumentumai a **előtte álló** $\forall$ változók. Ha előtte nincs $\forall$, új konstans.
+
+<Valasztas valaszok={["∀x ∀z R(x, f(x), z, g(x, z))", "∀x ∀z R(x, a, z, b)", "∀x ∀z R(x, f(x), z, g(z))"]} helyes={0} sym miert={["", "Az y előtt ott a ∀x, ezért y függhet x-től: függvény kell.", "A w előtt a ∀x is ott áll, nem csak a ∀z."]}>
+$\forall x \exists y \forall z \exists w\, R(x, y, z, w)$ Skolem-alakja:
+</Valasztas>
+
+<Valasztas valaszok={["∀x ∀y P(a, b, x, f(x), y)", "∀x ∀y P(a, b, x, f(x), g(x, y))"]} helyes={1} sym miert={["Elfelejtetted az utolsó ∃w-t.", ""]} magyarazat="x0 és x1 előtt nincs ∀: konstansok (a, b). u előtt ∀x: f(x). w előtt ∀x és ∀y: g(x, y).">
+$\exists x_0 \exists x_1 \forall x \exists u \forall y \exists w\, P(x_0, x_1, x, u, y, w)$ Skolem-alakja (8.P.11 b mintájára):
+</Valasztas>
+</Kartya>
+
+<Kartya cim="Előbb a ∃ – ha lehet">
+Ha a prenex alakban **választhatsz**, hozd előre az egzisztenciális kvantort: akkor konstanst kapsz függvény helyett.
+
+$\forall x(G(x) \supset T(x)) \wedge \exists y(T(y) \wedge \neg G(y))$: a $\exists y$ nem függ az $x$-től.
+
+<Valasztas valaszok={["∃y ∀x …, és y → b", "∀x ∃y …, és y → f(x)", "Mindkettő helyes, de az első egyszerűbb"]} helyes={2} miert={["Helyes, de nem az egyetlen.", "Helyes, de nem az egyetlen.", ""]}>
+Melyik a jó?
+</Valasztas>
+</Kartya>
+
+<Kartya cim="Klózhalmaz">
+Ha már csak $\forall$ van, és a mag KNF-ben áll, a kvantorokat elhagyjuk, és a klózokat **halmazként** írjuk:
+
+$$
+\forall x\big((\neg T(x) \vee I(f(x))) \wedge (\neg T(x) \vee Sz(x, f(x)))\big) \to \{\{\neg T(x), I(f(x))\}, \{\neg T(x), Sz(x, f(x))\}\}
+$$
+
+<Valasztas valaszok={["{{p, ¬q}, {r}}", "{{p, ¬q, p}, {r}, {r}}", "{p, ¬q, r}"]} helyes={0} sym miert={["", "Halmazban nincs ismétlődés.", "Ez egyetlen klóz lenne: p ∨ ¬q ∨ r."]}>
+Mi a $(p \vee \neg q \vee p) \wedge r \wedge r$ klózhalmaza?
+</Valasztas>
+</Kartya>
+
+<Kartya cim="Az egész lánc">
+PRF1 (c): *Minden tanterem szabad valamikor*: $\forall x(T(x) \supset \exists y(I(y) \wedge Sz(x, y)))$.
+
+<Valasztas valaszok={["{{¬T(x), I(f(x))}, {¬T(x), Sz(x, f(x))}}", "{{¬T(x), I(a), Sz(x, a)}}", "{{T(x)}, {I(f(x)), Sz(x, f(x))}}"]} helyes={0} sym miert={["", "Az y a ∀x után áll, ezért függvény kell, és a mag KNF-je két klóz.", "A ⊃ előtagja tagadva kerül a klózba."]} magyarazat="Prenex: ∀x ∃y (¬T(x) ∨ (I(y) ∧ Sz(x, y))). Skolem: y → f(x). Disztributivitás: (¬T(x) ∨ I(f(x))) ∧ (¬T(x) ∨ Sz(x, f(x))).">
+Melyik a klózhalmaza?
+</Valasztas>
+</Kartya>
+
+<Kartya cim="Röviden">
+<Osszefoglalo>
+- Átnevezni csak kötött változót, szabályosan. Variáns = csak átnevezésben különbözik = azonos a váza.
+- Skolem: minden $\exists y$ helyére $f(x_1, \dots, x_k)$, ahol $x_i$ az előtte álló $\forall$ változók; ha nincs ilyen, új konstans.
+- A Skolem-alak csak a **kielégíthetőséget** őrzi meg. Ezért a rezolúcióban mindig a **tagadást** (illetve a premisszákat és a tagadott konklúziót) skolemizáljuk.
+- Klózhalmaz: csak $\forall$ maradt → elhagyjuk; a mag KNF-jének tagjai a klózok, halmazként.
+</Osszefoglalo>
+</Kartya>
+
+</Lecke>

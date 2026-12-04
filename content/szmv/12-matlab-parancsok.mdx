@@ -1,0 +1,54 @@
+---
+cim: MATLAB-parancsok
+osszefoglalo: "A második félév laborjain használt MATLAB-parancsok egy helyen: szimbolikus változók, egyenletrendszer, görbék és felületek rajzolása, vektorok, torzításmentes ábra."
+kulcsszavak: [MATLAB, syms, solve, diff, subs, double, fplot, fplot3, fsurf, fimplicit, fimplicit3, quiver, plot, plot3, axis equal, hold on, nchoosek]
+forras: a laborok .m fájljai · SzMV gyakorlófeladatok (2026)
+---
+
+A laborok a **Symbolic Math Toolbox**-szal dolgoznak: a változók szimbólumok, a képletek pontosak (törtekkel), és rajzolni is lehet őket.
+
+## Szimbolikus számolás
+
+| parancs | mit csinál | példa |
+|---|---|---|
+| `syms t a0 a1` | szimbolikus változók | |
+| `x(t) = a1*t + a0` | szimbolikus függvény | `x(2)` behelyettesít |
+| `diff(x(t))` | derivált $t$ szerint | `xd(t) = diff(x(t))` |
+| `x(t0) == 5` | egyenlet (két `=`!) | |
+| `solve(eqs, [a1 a0])` | egyenletrendszer megoldása | `m = solve(…); m.a1` |
+| `subs(f, u, 10)` | $u$ helyére 10 | paramétervonal |
+| `double(…)` | pontos érték → tizedes tört | `double(sqrt(sym(2)))` |
+| `nchoosek(n, i)` | binomiális együttható $\binom{n}{i}$ | Bernstein-polinom |
+| `A \ b` | lineáris egyenletrendszer (számokkal) | síkok közös pontja |
+
+## Rajzolás
+
+| parancs | mit rajzol |
+|---|---|
+| `plot(px, py, 'b.', 'MarkerSize', 25)` | pontok (a `'.--'` szaggatott vonallal köti össze) |
+| `fplot(hx, hy, [t0 t1])` | paraméteres síkgörbe |
+| `quiver(x0, y0, vx, vy, 0)` | vektor $(x_0, y_0)$-ból; a `0`: ne skálázza |
+| `fimplicit(@(x, y) …, [x0 x1 y0 y1])` | implicit görbe $F(x, y) = 0$ |
+| `plot3(x, y, z, 'r.')` | pont a térben |
+| `fplot3(x, y, z, [t0 t1])` | térgörbe (például paramétervonal) |
+| `fsurf(x, y, z, [u0 u1 v0 v1])` | paraméteres felület |
+| `fsurf(@(x, y) …, [x0 x1 y0 y1])` | explicit felület $z = f(x, y)$ |
+| `fimplicit3(@(x, y, z) …, [x0 x1 y0 y1 z0 z1])` | implicit felület $F(x, y, z) = 0$ |
+
+| beállítás | |
+|---|---|
+| `hold on` | a következő rajz az előző mellé kerül (nem törli) |
+| `axis equal` | **torzításmentes**: minden tengelyen azonos egység |
+| `'FaceAlpha', 0.5` | átlátszó felület |
+| `'r'`, `'LineWidth', 2` | szín, vonalvastagság |
+
+<Tipp cim="függvény vagy névtelen függvény?">
+A `fsurf`, `fimplicit` stb. kétféle bemenetet fogad: szimbolikus kifejezést (`syms x y; fsurf(sin(x) + cos(y)/x)`) vagy névtelen függvényt (`fsurf(@(x, y) sin(x) + cos(y)./x)`). A névtelen függvénynél **pontozott** műveletek kellenek (`.*`, `./`, `.^`), mert a MATLAB egyszerre sok pontban számol.
+</Tipp>
+
+## Minták
+
+- Hermite-ív `syms`-szal és `solve`-val: [Hermite-ívek](/szmv/hermite-ivek#matlab-syms-es-solve)
+- Bézier-görbe ciklussal: [Bézier-görbék](/szmv/bezier-gorbek#a-keplet)
+- Felület, paramétervonalak, metszet, síkok: [Felületek és síkok](/szmv/feluletek)
+- A GeoGebra-parancsok az első félévből: [GeoGebra-parancsok](/szmv/geogebra-parancsok)

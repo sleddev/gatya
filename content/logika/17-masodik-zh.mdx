@@ -1,0 +1,140 @@
+---
+cim: A második ZH
+osszefoglalo: "December 8., 12.00, F0 terem, az 5–9. előadás anyaga. Ellenőrző lista a feladattípusokkal, tippek a megoldás leírásához, és vegyes, ZH-szerű feladatok megoldással."
+kulcsszavak: [második zárthelyi, ZH, 2. ZH, ellenőrző lista, vegyes feladatok, szemantikus tábla, prenex, Skolem, rezolúció, egyesítés]
+forras: eLearning, „A második zárthelyi dolgozatról” · eloadas05–09-2026.pdf · gyak05–10
+---
+
+<LogikaTerkep />
+
+<Megjegyzes cim="mikor és mi">
+A második ZH **december 8-án 12.00-kor** lesz az **F0 teremben**, az utolsó tanítási héten. A téma az **5–9. előadás** anyaga. Az első ZH-hoz hasonlóan „elmélet” várhatóan nem lesz, csak a gyakorlaton megoldottakhoz hasonló feladatok.
+</Megjegyzes>
+
+## Ellenőrző lista
+
+| tudom… | oldal |
+|---|---|
+| kifejezni egy műveletet másokkal (nand, nor, $\{\neg, \wedge\}$), a lépéseket megindokolva | [Kifejezhetőség](/logika/kifejezhetoseg) |
+| az α és β szabályokat fejből, és táblát építeni ítéletlogikai formulára | [Szemantikus tábla](/logika/szemantikus-tabla#a-szabalyok) |
+| következményt és érvényességet táblával vizsgálni (a **tagadott** konklúzióval), nyitott ágból ellenpéldát adni | [Szemantikus tábla](/logika/szemantikus-tabla#ervenyesseg-es-kovetkezmeny-tablaval) |
+| a γ és δ szabályt: δ-hoz **új** konstans, γ-t **minden** konstanssal | [Elsőrendű tábla](/logika/elsorendu-tabla#a-γ-es-a-δ-szabaly) |
+| szabályosan átnevezni, változótiszta alakra hozni, a vázat összevetni | [Prenex és normálformák](/logika/prenex-es-normalformak#kotott-valtozok-atnevezese) |
+| prenex alakra hozni (az előtagból kihozott kvantor **megfordul**) | [Prenex alak](/logika/prenex-es-normalformak#prenex-alak) |
+| DNF-et és KNF-et igazságtáblából és átalakítással | [Normálformák](/logika/prenex-es-normalformak#normalformak) |
+| skolemizálni (konstans vagy függvény az előtte álló $\forall$-ektől), klózhalmazt felírni | [Skolem-alak](/logika/skolem-klozok) |
+| rezolvenst képezni, és mindig csak **egy** komplemens pár mentén | [Rezolúció](/logika/rezolucio#a-rezolucios-szabaly) |
+| következményt igazolni rezolúcióval; ha $\square$ nem jön ki, ellenpéldát adni | [Rezolúció](/logika/rezolucio#bizonyitas-rezolucioval) |
+| lineáris rezolúciót, a támogató halmazt és a Horn-stratégiát | [Stratégiák](/logika/rezolucio#strategiak) |
+| egyesíteni lépésenként, és felismerni az ütközést és az előfordulás-ellenőrzést | [Egyesítés](/logika/egyesites#az-egyesitesi-algoritmus) |
+| elsőrendű rezolvenst képezni (átnevezés, kiválasztás, mgu) | [Elsőrendű rezolúció](/logika/elsorendu-rezolucio) |
+
+Lépésenként, feladatokkal: [Logika a nulláról](/logika-nullarol/kezdd-itt), a 18. leckétől.
+
+## Hogyan írd le a megoldást?
+
+<Tipp cim="amitől pontos lesz">
+- **Tábla:** minden lépésnél írd oda a szabály típusát (α, β, γ, δ), δ-nál az új konstanst, γ-nál a konstanst. A zárt ágnál nevezd meg a komplemens párt. A végén mondd ki a választ (kielégíthető / kielégíthetetlen / következik / nem következik).
+- **Prenex, Skolem:** soronként egy átalakítás, mellé a használt törvény. A szabad változókhoz ne nyúlj.
+- **Rezolúció:** számozd a klózokat; minden új sorhoz: Res($i$, $j$), elsőrendben az mgu (és ha kellett, az átnevezés). A tagadott konklúziót jelöld meg.
+- **Ha nem következik:** adj meg egy konkrét interpretációt, és ellenőrizd, hogy benne a premisszák igazak, a konklúzió hamis.
+</Tipp>
+
+## Vegyes feladatok
+
+<Feladat cim="1. tábla">
+Kielégíthető-e $\neg(p \supset q) \wedge (q \vee \neg p)$?
+
+<Megoldas>
+- α: $\neg(p \supset q)$, $q \vee \neg p$; α: $p$, $\neg q$
+- β a $q \vee \neg p$-re: $q$ — **zárt** ($\neg q$); $\neg p$ — **zárt** ($p$)
+
+A tábla zárt: **kielégíthetetlen**.
+</Megoldas>
+</Feladat>
+
+<Feladat cim="2. elsőrendű tábla">
+Fennáll-e: $\forall x(P(x) \supset Q(x)),\ \exists x P(x) \models \exists x Q(x)$?
+
+<Megoldas>
+Gyökér: a két premissza és $\neg\exists x Q(x)$.
+
+1. δ ($a_1$): $P(a_1)$
+2. γ ($a_1$): $P(a_1) \supset Q(a_1)$, és γ ($a_1$): $\neg Q(a_1)$
+3. β: $\neg P(a_1)$ — **zárt**; $Q(a_1)$ — **zárt**
+
+**Fennáll.**
+</Megoldas>
+</Feladat>
+
+<TablaEpito elsorendu formulak={["∀x (P(x) ⊃ Q(x))", "∃x P(x)", "¬∃x Q(x)"]}>
+A 2. feladat tábláját építsd fel itt!
+</TablaEpito>
+
+<Feladat cim="3. klózhalmaz">
+Írd fel a $\forall x(P(x) \supset \exists y R(x, y)) \wedge \neg\forall x Q(x)$ formulával egyszerre kielégíthető klózhalmazt!
+
+<Megoldas>
+1. Átnevezés, tagadás befelé: $\forall x(P(x) \supset \exists y R(x, y)) \wedge \exists z \neg Q(z)$
+2. Prenex (a $\exists z$-t előre véve): $\exists z \forall x \exists y\big((\neg P(x) \vee R(x, y)) \wedge \neg Q(z)\big)$
+3. Skolem: $z \to a$, $y \to f(x)$
+
+$$
+\{\{\neg P(x), R(x, f(x))\}, \{\neg Q(a)\}\}
+$$
+</Megoldas>
+</Feladat>
+
+<Feladat cim="4. rezolúció">
+Igazold rezolúcióval: $p \vee q,\ p \supset r,\ q \supset r \models r$ (esetszétválasztás).
+
+<Megoldas>
+1. $\{p, q\}$, 2. $\{\neg p, r\}$, 3. $\{\neg q, r\}$, 4. $\{\neg r\}$ (tagadott konklúzió)
+
+5. $\{\neg p\}$ — Res(2, 4)
+6. $\{\neg q\}$ — Res(3, 4)
+7. $\{q\}$ — Res(1, 5)
+8. $\square$ — Res(6, 7)
+</Megoldas>
+</Feladat>
+
+<RezolucioMuhely klozok={["p, q", "¬p, r", "¬q, r", "¬r"]} cimkek={["premissza", "premissza", "premissza", "¬ konklúzió"]}>
+4. feladat
+</RezolucioMuhely>
+
+<Feladat cim="5. egyesítés">
+Egyesíthető-e $\{p(x, g(y), y),\ p(f(z), g(f(a)), z)\}$? Ha igen, mi az mgu?
+
+<Megoldas>
+$x$ és $f(z)$: $[x/f(z)]$; a második helyen $y$ és $f(a)$: $[y/f(a)]$; a harmadik helyen most $f(a)$ és $z$: $[z/f(a)]$.
+
+**mgu** $= [x/f(z)][y/f(a)][z/f(a)]$, a közös alak $p(f(f(a)), g(f(a)), f(a))$.
+</Megoldas>
+</Feladat>
+
+<Egyesito literalok={["p(x, g(y), y)", "p(f(z), g(f(a)), z)"]}>
+5. feladat
+</Egyesito>
+
+<Feladat cim="6. elsőrendű rezolúció">
+Igazold: $\forall x(P(x) \supset Q(f(x))),\ \forall x(Q(x) \supset R(x)),\ P(a) \models R(f(a))$.
+
+<Megoldas>
+1. $\{\neg P(x), Q(f(x))\}$, 2. $\{\neg Q(x), R(x)\}$, 3. $\{P(a)\}$, 4. $\{\neg R(f(a))\}$
+
+5. $\{Q(f(a))\}$ — Res(1, 3), mgu $[x/a]$
+6. $\{R(f(a))\}$ — Res(2, 5), mgu $[x/f(a)]$
+7. $\square$ — Res(6, 4)
+</Megoldas>
+</Feladat>
+
+<RezolucioMuhely klozok={["¬P(x), Q(f(x))", "¬Q(x), R(x)", "P(a)", "¬R(f(a))"]} megoldas={[[1, [0], 3, [0]], [2, [0], 5, [0]], [6, [0], 4, [0]]]}>
+6. feladat
+</RezolucioMuhely>
+
+<Osszefoglalo>
+- Tábla: α/β/γ/δ, δ-hoz új konstans, γ minden konstanssal; zárt tábla = kielégíthetetlen.
+- Prenex → KNF → Skolem → klózok; csak a kielégíthetőség marad meg.
+- Rezolúció: egy pár mentén; $\Gamma \models C$ ⇔ $\Gamma \cup \{\neg C\}$-ből $\square$. Elsőrendben átnevezés + mgu.
+- Ha nem következik: ellenpélda, ellenőrizve.
+</Osszefoglalo>

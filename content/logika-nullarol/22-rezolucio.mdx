@@ -1,0 +1,100 @@
+---
+cim: Rezolúció
+osszefoglalo: "A rezolúciós szabály, az üres klóz, a „két pár” csapda, és következmény igazolása rezolúcióval: a premisszák és a tagadott konklúzió klózaiból vezetjük le az üres klózt."
+allapot: lecke
+kulcsszavak: [rezolúció, rezolvens, komplemens pár, üres klóz, klózhalmaz, következmény igazolása, cáfolat, ellenpélda]
+forras: eloadas07-2026.pdf 67–82. dia · eloadas08-2026.pdf 18–33. dia · gyak08-2026.pdf
+---
+
+<Lecke>
+
+<Kartya cim="Egyetlen szabály">
+Két klózban van egy **komplemens pár** ($l$ az egyikben, $\neg l$ a másikban). Akkor a **rezolvensük**: a két klóz összes többi literálja együtt.
+
+$$
+\{X, Y, \neg Z\},\ \{Y, Z, \neg U\} \ \Longrightarrow\ \{X, Y, \neg U\}
+$$
+
+Miért helyes? $Z$ vagy igaz, vagy hamis. Ha hamis, az első klózból $X \vee Y$ igaz kell legyen; ha igaz, a másodikból $Y \vee \neg U$. Mindkét esetben a rezolvens igaz.
+
+<Valasztas valaszok={["{X, ¬Z, W}", "{X, Y, ¬Z, W}", "Nem rezolválhatók"]} helyes={0} sym miert={["", "Az Y és a ¬Y kiesik.", "Az Y és a ¬Y komplemens pár."]}>
+12.I.1 (a): mi a $\{X, Y, \neg Z\}$ és a $\{\neg Y, W\}$ rezolvense?
+</Valasztas>
+
+<Valasztas valaszok={["{X, ¬Z, ¬W}", "Nem rezolválhatók"]} helyes={1} sym miert={["Nincs komplemens pár: az Y mindkettőben ponált.", ""]}>
+12.I.1 (b): és a $\{X, Y, \neg Z\}$ és $\{Y, \neg W\}$?
+</Valasztas>
+</Kartya>
+
+<Kartya cim="Az üres klóz">
+Ha $\{p\}$ és $\{\neg p\}$ rezolválunk, semmi nem marad: ez az **üres klóz**, $\square$. A $p$ és a $\neg p$ együtt lehetetlen, ezért az üres klóz **kielégíthetetlen**.
+
+Ha egy klózhalmazból levezethető $\square$, a klózhalmaz kielégíthetetlen. És fordítva is: ha kielégíthetetlen, $\square$ levezethető (a rezolúció **helyes és teljes**).
+
+<RezolucioMuhely klozok={["p", "¬p, q", "¬r", "¬p, ¬q, r"]}>
+Vezesd le az üres klózt! Jelölj ki egy literált az egyik klózban és a komplementerét egy másikban, aztán **Rezolválás**. Tipp: kezdd az egyliterálos klózokkal.
+</RezolucioMuhely>
+</Kartya>
+
+<Kartya cim="A két pár csapda">
+<Valasztas valaszok={["{X}", "{X, ¬Z, Z} vagy {X, Y, ¬Y}: érvényes, haszontalan klóz", "□"]} helyes={1} sym miert={["Két párt egyszerre nem ejthetünk ki!", "", "Messze nem: X igaz esetén mindkét klóz igaz."]} magyarazat="Egyszerre mindig csak egy pár mentén rezolválunk. Ha két pár is van, a rezolvens tartalmaz egy literált és a tagadását, tehát mindig igaz: nem visz közelebb az üres klózhoz.">
+12.I.1 (c): mi a $\{X, Y, \neg Z\}$ és a $\{\neg Y, Z\}$ rezolvense?
+</Valasztas>
+</Kartya>
+
+<Kartya cim="Következmény igazolása">
+$\Gamma \models C$ pontosan akkor, ha $\Gamma \cup \{\neg C\}$ kielégíthetetlen. Tehát:
+
+<Lepesek>
+<Lepes>
+Írd fel a premisszák klózait.
+</Lepes>
+<Lepes>
+**Tagadd** a konklúziót, és írd fel annak a klózait is.
+</Lepes>
+<Lepes>
+Vezesd le $\square$-t. Ha sikerül, a következmény fennáll.
+</Lepes>
+</Lepesek>
+
+<Valasztas valaszok={["{Z, W}", "{¬Z, ¬W}", "{¬Z}, {¬W}"]} helyes={1} sym miert={["Ez maga a konklúzió (vagyolva sem jó).", "", "Ez ¬Z ∧ ¬W lenne, de a ¬(Z ∧ W) csak azt mondja, hogy nem mindkettő."]}>
+A konklúzió $Z \wedge W$. Mi a **tagadásának** klózhalmaza?
+</Valasztas>
+</Kartya>
+
+<Kartya cim="Csináld végig">
+12.I.8 (c): $X,\ Y,\ X \wedge Y \supset Z,\ X \supset W \models Z \wedge W$. A klózok már fel vannak írva; az utolsó a tagadott konklúzió.
+
+<RezolucioMuhely klozok={["X", "Y", "¬X, ¬Y, Z", "¬X, W", "¬Z, ¬W"]} cimkek={["premissza", "premissza", "premissza", "premissza", "¬ konklúzió"]} />
+</Kartya>
+
+<Kartya cim="Mondatokból">
+R1: *Ha Jones vezette az autót, akkor Smith ártatlan, de ha Brown sütötte el a puskát, akkor Smith nem ártatlan. Tehát ha Brown sütötte el a puskát, akkor nem Jones vezette az autót.* ($J$, $A$: Smith ártatlan, $B$)
+
+<Valasztas valaszok={["{B}, {J}", "{¬B, ¬J}", "{B, J}"]} helyes={0} sym miert={["", "Ez maga a konklúzió.", "Ez B ∨ J; de ¬(B ⊃ ¬J) ⇔ B ∧ ¬¬J ⇔ B ∧ J, két külön klóz."]}>
+A konklúzió $B \supset \neg J$. Milyen klózok jönnek a tagadásából?
+</Valasztas>
+
+<RezolucioMuhely klozok={["¬J, A", "¬B, ¬A", "B", "J"]} cimkek={["premissza", "premissza", "¬ konklúzió", "¬ konklúzió"]} />
+</Kartya>
+
+<Kartya cim="Ha nem jön ki">
+Ha már nem keletkezik új klóz, és $\square$ nincs köztük, a klózhalmaz **kielégíthető**: a következmény **nem** áll fenn. Ilyenkor ellenpéldát kell adni.
+
+R2: *Brown vagy Smith bűnös. Ha Jones vezetett, akkor Smith bűnös. Ha Smith bűnös, akkor Brown is az. Brown bűnös. Tehát nem Jones vezette az autót.*
+
+<RezolucioMuhely dontes klozok={["B, S", "¬J, S", "¬S, B", "B", "J"]} cimkek={["premissza", "premissza", "premissza", "premissza", "¬ konklúzió"]}>
+Vezesd le $\square$-t, vagy ha szerinted nem lehet, nyomd meg a **□ nem vezethető le** gombot.
+</RezolucioMuhely>
+</Kartya>
+
+<Kartya cim="Röviden">
+<Osszefoglalo>
+- Rezolvens: egy komplemens pár kiesik, a többi literál együtt marad. Mindig **egy** pár mentén.
+- $\{l\}$ és $\{\neg l\}$ rezolvense $\square$; ha $\square$ levezethető, a klózhalmaz kielégíthetetlen.
+- $\Gamma \models C$: a premisszák és a **tagadott** konklúzió klózaiból $\square$. Számozd a klózokat, és írd ki: Res($i$, $j$).
+- Ha $\square$ nem jön ki: adj ellenpéldát (premisszák igazak, konklúzió hamis).
+</Osszefoglalo>
+</Kartya>
+
+</Lecke>

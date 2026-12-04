@@ -609,7 +609,7 @@
 }
 .gatya-doc .roadmap .stages {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
 }
 @media (max-width: 560px) {
@@ -1916,4 +1916,172 @@
 .gatya-doc svg.venn-pick .setname.small {
   font-size: 13px;
   fill: var(--muted);
+}
+
+/* semantic tableau (TablaEpito) */
+.gatya-doc ul.ttree {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 14px;
+  display: grid;
+  gap: 8px;
+  border-left: 2px solid var(--line);
+}
+.gatya-doc ul.ttree.root {
+  padding-left: 0;
+  border-left: 0;
+}
+.gatya-doc .tnode {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.gatya-doc .tbranch {
+  font: 600 0.72rem var(--mono);
+  color: var(--muted);
+}
+.gatya-doc .tset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+.gatya-doc .fchip {
+  font: 1rem var(--math);
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.gatya-doc button.fchip {
+  cursor: pointer;
+  border-color: color-mix(in srgb, var(--acc) 55%, var(--line));
+}
+.gatya-doc button.fchip:hover,
+.gatya-doc .fchip.sel {
+  border-color: var(--acc);
+  background: color-mix(in srgb, var(--acc) 14%, var(--surface));
+}
+.gatya-doc .fchip.used {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+.gatya-doc .fchip.kept {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.gatya-doc .fchip.pair {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+.gatya-doc .tnode:not(.leaf) > .tset .fchip:not(.used) {
+  opacity: 0.75;
+}
+.gatya-doc .tconst {
+  font: 0.78rem var(--mono);
+  color: var(--muted);
+}
+.gatya-doc .trule {
+  font: 0.78rem var(--mono);
+  color: var(--acc);
+}
+.gatya-doc .tmark {
+  font: 600 0.8rem var(--font);
+}
+.gatya-doc .tmark.zart {
+  color: var(--bad);
+}
+.gatya-doc .tmark.nyitott {
+  color: var(--good);
+}
+.gatya-doc .tpick {
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--acc);
+}
+
+/* resolution (RezolucioMuhely) */
+.gatya-doc ol.clauses {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.gatya-doc ol.clauses li {
+  display: grid;
+  grid-template-columns: 2.2em minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: baseline;
+  padding: 3px 6px;
+  border-radius: 6px;
+}
+.gatya-doc ol.clauses li.cur {
+  background: color-mix(in srgb, var(--acc) 10%, transparent);
+}
+.gatya-doc ol.clauses li.empty .clause {
+  color: var(--good);
+  font-weight: 700;
+}
+.gatya-doc ol.clauses .cno {
+  font: 0.8rem var(--mono);
+  color: var(--muted);
+}
+.gatya-doc ol.clauses .clause {
+  font: 1.02rem var(--math);
+  overflow-wrap: anywhere;
+}
+.gatya-doc ol.clauses .why {
+  font: 0.76rem var(--mono);
+  color: var(--muted);
+  text-align: right;
+  display: grid;
+}
+.gatya-doc ol.clauses .why small {
+  font-size: 0.7rem;
+}
+.gatya-doc button.lit {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  padding: 0 1px;
+  cursor: pointer;
+}
+.gatya-doc button.lit:hover {
+  border-color: var(--line);
+}
+.gatya-doc button.lit.sel {
+  border-color: var(--acc);
+  background: color-mix(in srgb, var(--acc) 16%, transparent);
+}
+@media (max-width: 520px) {
+  .gatya-doc ol.clauses li {
+    grid-template-columns: 2em minmax(0, 1fr);
+  }
+  .gatya-doc ol.clauses .why {
+    grid-column: 2;
+    text-align: left;
+  }
+  .gatya-doc ol.clauses li.base .why {
+    display: none;
+  }
+}
+
+/* unification (Egyesito) */
+.gatya-doc .unify-set {
+  display: grid;
+  gap: 4px;
+}
+.gatya-doc .unify-set mark.diff {
+  background: color-mix(in srgb, var(--warn) 30%, transparent);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 2px;
 }

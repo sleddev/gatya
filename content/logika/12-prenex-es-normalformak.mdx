@@ -1,0 +1,303 @@
+---
+cim: Prenex alak és normálformák
+osszefoglalo: "Kötött változó szabályos átnevezése, variáns (kongruens) formulák és a váz, változótiszta alak, a kvantorok mozgatása, prenex alakra hozás lépésenként, végül a diszjunktív és konjunktív normálforma igazságtáblából és átalakításokkal."
+kulcsszavak: [kötött változó átnevezése, variáns, kongruens formula, váz, változótiszta, változóiban tiszta, kvantormozgatás, kvantorkiemelés, prenex alak, prenex normálforma, mag, DNF, KNF, diszjunktív normálforma, konjunktív normálforma, literál, elemi konjunkció, elemi diszjunkció, klóz]
+forras: eloadas06-2026.pdf 17–71. dia · eloadas07-2026.pdf 2–31. dia · gyak06-2025.pdf
+---
+
+<LogikaTerkep />
+
+A [rezolúció](/logika/rezolucio) egyetlen fajta bemenetet ismer: klózok halmazát. Hogy egy tetszőleges formulából ilyet kapjunk, lépésenként szabványos alakra hozzuk. Ez az oldal az első két lépés: **prenex alak** (minden kvantor elöl) és **normálforma** (a kvantormentes mag „és-ek vagyokból”).
+
+## Kötött változók átnevezése
+
+<Definicio cim="átnevezés (3.P.4)">
+A $QxA$ formulában a kötött $x$ **átnevezése**: a $Qx$ előtagban $x$ helyett egy $y$ változót írunk, és $A$-ban az $x$ minden **szabad** előfordulását $y$-ra cseréljük. Az eredmény $QyA^x_y$.
+</Definicio>
+
+<Definicio cim="szabályos átnevezés (3.P.5)">
+Az átnevezés **szabályos**, ha $y$ nem paramétere (szabad változója) $QxA$-nak, és az $x$ egyetlen, $Q$ által kötött előfordulása sem esik egy $y$-t kötő kvantor hatáskörébe.
+</Definicio>
+
+| formula | $x \to y$ átnevezés |
+|---|---|
+| $\forall x(P(x) \wedge R(y))$ | **nem szabályos**: $y$ szabad, az átnevezés „befogná” |
+| $\forall x(P(x) \wedge \exists y R(x, y))$ | **nem szabályos**: az $R(x, y)$-beli $x$ a $\exists y$ hatáskörében van |
+| $\forall x(P(x) \wedge \exists y R(y))$ | szabályos: $\forall y(P(y) \wedge \exists y R(y))$ |
+
+Szabályos átnevezéssel ekvivalens formulát kapunk. Két formula egymás **variánsa** (**kongruensek**, $A \approx A'$), ha csak szabályos átnevezésekben térnek el egymástól.
+
+### A váz
+
+Hogy két formula egymás variánsa-e, a **vázuk** dönti el: vonallal kösd össze minden kötött előfordulást az őt kötő kvantorral, aztán töröld ezeket az előfordulásokat a kvantor utáni változónévvel együtt. Két formula pontosan akkor variáns, ha a vázuk megegyezik.
+
+<Pelda cim="az előadásról">
+- $\exists x P(x, y)$, $\exists x P(x, z)$, $\exists y P(y, y)$: **nem** variánsok. A vázak $\exists P(\_, y)$, $\exists P(\_, z)$ és $\exists P(\_, \_)$: más a szabad változó, illetve a harmadikban a kvantor mindkét helyet köti.
+- $\exists x P(x, y) \supset \forall z P(x, z)$ és $\exists z P(z, y) \supset \forall y P(x, y)$: **variánsok**, mindkettő váza $\exists P(\_, y) \supset \forall P(x, \_)$.
+</Pelda>
+
+## Változótiszta alak
+
+<Definicio>
+Az $A$ formula **változóiban tiszta**, ha
+1. szabad és kötött változói különböznek: $FreeVar(A) \cap BoundVar(A) = \emptyset$, és
+2. minden kötött változó pontosan egy kvantornak a változója.
+</Definicio>
+
+<Tetel>
+Minden $A$ formulához van vele kongruens (tehát ekvivalens), változóiban tiszta $B$.
+</Tetel>
+
+<Pelda cim="az előadásról">
+$R(x) \wedge \exists x\, \neg\big(P(y, c) \supset \exists x R(x) \vee \forall y\, Q(x, y, z)\big)$
+
+Itt $x$ szabadon (az első $R(x)$-ben) és kötötten is szerepel, és két kvantor is köti; $y$ szabad $P(y, c)$-ben, kötött $Q$-ban. A szabadokhoz nem nyúlunk, a kötötteket átnevezzük:
+
+$$
+R(x) \wedge \exists u\, \neg\big(P(y, c) \supset \exists v R(v) \vee \forall w\, Q(u, w, z)\big)
+$$
+</Pelda>
+
+## A kvantorok mozgatása
+
+Ha $x$ **nem szabad** $A$-ban (ezért kell előbb változótiszta alak!):
+
+| | |
+|---|---|
+| $A \wedge \forall x B \Leftrightarrow \forall x(A \wedge B)$ | $A \wedge \exists x B \Leftrightarrow \exists x(A \wedge B)$ |
+| $A \vee \forall x B \Leftrightarrow \forall x(A \vee B)$ | $A \vee \exists x B \Leftrightarrow \exists x(A \vee B)$ |
+| $A \supset \forall x B \Leftrightarrow \forall x(A \supset B)$ | $A \supset \exists x B \Leftrightarrow \exists x(A \supset B)$ |
+| $\forall x B \supset A \Leftrightarrow \exists x(B \supset A)$ | $\exists x B \supset A \Leftrightarrow \forall x(B \supset A)$ |
+
+A $\wedge$ és a $\vee$ kommutatív, így a kvantor bármelyik oldalról kihozható. Az implikáció **előtagjából** kihozott kvantor **megfordul**, mert $B \supset A \Leftrightarrow \neg B \vee A$, és a tagadás átfordítja a kvantort. (Bővebben, példákkal: [Kvantoros törvények](/logika/kvantoros-torvenyek).)
+
+## Prenex alak
+
+<Definicio>
+$A$ **prenex alakú**, ha kvantormentes, vagy $Q_1 x_1 Q_2 x_2 \dots Q_n x_n B$ alakú, ahol $B$ kvantormentes (ez a **mag**), az $x_i$ változók különbözők, $Q_i \in \{\forall, \exists\}$.
+</Definicio>
+
+Prenex: $\neg P(x, x)$, $\ \forall x \forall y(Q(x, y) \supset \neg P(x))$. Nem prenex: $\forall x \forall y\, Q(x, y) \supset \neg P(x)$ (a kvantorok hatásköre csak az előtag).
+
+<Tetel>
+Minden formulához van vele **ekvivalens** prenex alakú formula.
+</Tetel>
+
+<Lepesek>
+<Lepes>
+A $\equiv$ feloldása: $A \equiv B \Leftrightarrow (A \supset B) \wedge (B \supset A)$.
+</Lepes>
+<Lepes>
+Változótiszta alakra hozás.
+</Lepes>
+<Lepes>
+A tagadások bevitele a kvantorok alá (kvantoros De Morgan: $\neg\exists x A \Leftrightarrow \forall x \neg A$, $\neg\forall x A \Leftrightarrow \exists x \neg A$), hogy egyetlen tagadás hatáskörében se legyen kvantor.
+</Lepes>
+<Lepes>
+A kvantorok kihozása a fenti szabályokkal, belülről kifelé.
+</Lepes>
+</Lepesek>
+
+<Pelda cim="az előadásról: ∀x(∀y Q(x, y) ⊃ ¬∃x P(x)) ⊃ ∀y Q(x, y)">
+Az utolsó $Q(x, y)$-ban az $x$ szabad, ehhez nem nyúlunk.
+
+1. Változótiszta alak: $\forall v\big(\forall w\, Q(v, w) \supset \neg\exists z P(z)\big) \supset \forall y\, Q(x, y)$
+2. De Morgan: $\forall v\big(\forall w\, Q(v, w) \supset \forall z \neg P(z)\big) \supset \forall y\, Q(x, y)$
+3. A belső implikációból: előtagból $\forall w \to \exists w$, utótagból $\forall z$ marad: $\forall v \exists w \forall z\big(Q(v, w) \supset \neg P(z)\big) \supset \forall y\, Q(x, y)$
+4. A külső implikáció előtagjából mind megfordul, az utótagból $\forall y$ marad:
+
+$$
+\exists v \forall w \exists z \forall y\big((Q(v, w) \supset \neg P(z)) \supset Q(x, y)\big)
+$$
+</Pelda>
+
+<Pelda cim="más sorrend, más prenex alak">
+$\forall x A(x) \supset \forall z B(z)$:
+- előbb az előtagból: $\exists x(A(x) \supset \forall z B(z))$, majd $\exists x \forall z(A(x) \supset B(z))$;
+- előbb az utótagból: $\forall z(\forall x A(x) \supset B(z))$, majd $\forall z \exists x(A(x) \supset B(z))$.
+
+Mindkettő pontosan akkor hamis, ha $\forall x A(x)$ igaz és $\exists z \neg B(z)$: ekvivalensek. **A prenex alak nem egyértelmű**, a ZH-n bármelyik helyes sorrend elfogadható.
+</Pelda>
+
+## Normálformák
+
+<Definicio>
+- **Literál:** atomi formula vagy annak tagadása.
+- **Elemi konjunkció / elemi diszjunkció:** literálok konjunkciója / diszjunkciója. Az elemi diszjunkció neve **klóz** is.
+- **Diszjunktív normálforma (DNF):** elemi konjunkciók diszjunkciója.
+- **Konjunktív normálforma (KNF):** elemi diszjunkciók konjunkciója.
+</Definicio>
+
+| DNF | nem DNF | de ezzel ekvivalens DNF |
+|---|---|---|
+| $A$, $\ A \vee \neg B$, $\ A \wedge \neg B$ | $\neg(A \wedge B) \vee C$ | $\neg A \vee \neg B \vee C$ |
+| $(A \wedge \neg B) \vee (\neg A \wedge \neg B)$ | $(A \vee B) \wedge C$ | $(A \wedge C) \vee (B \wedge C)$ |
+| | $(A \vee B) \supset C$ | $(\neg A \wedge \neg B) \vee C$ |
+
+| KNF | nem KNF | de ezzel ekvivalens KNF |
+|---|---|---|
+| $A \vee B$, $\ A \vee \neg B$, $\ A \wedge \neg B$ | $\neg(A \vee B) \wedge C$ | $\neg A \wedge \neg B \wedge C$ |
+| $(A \vee \neg B) \wedge (\neg A \vee \neg B)$ | $(A \wedge B) \vee C$ | $(A \vee C) \wedge (B \vee C)$ |
+| | $(A \vee B) \supset C$ | $(\neg A \vee C) \wedge (\neg B \vee C)$ |
+
+Egyetlen literál egyszerre elemi konjunkció és diszjunkció is, ezért például $A \vee \neg B$ DNF és KNF is.
+
+### Első módszer: igazságtáblából
+
+**DNF:** minden sorhoz, ahol a formula **1**, írj egy elemi konjunkciót (az 1 értékű betű ponáltan, a 0 értékű tagadva), és ezeket kösd össze $\vee$-nal.
+
+<Pelda cim="az előadásról: (¬a ⊃ b) ∧ (b ∧ c)">
+A formula csak az $a, b, c = 011$ és $111$ sorban igaz, így a DNF: $(\neg a \wedge b \wedge c) \vee (a \wedge b \wedge c)$.
+
+Ez egyben bizonyítás is arra, hogy minden formulának van DNF-je.
+</Pelda>
+
+**KNF:** írd fel a $\neg\varphi$ DNF-jét, aztán tagadd, és vidd be a tagadást De Morgannal: $\varphi \Leftrightarrow \neg\neg\varphi$.
+
+<Pelda cim="az előadásról: φ = ¬(a ∧ ¬c) ∨ ¬((¬c ⊃ b) ∨ a)">
+$\neg\varphi$ csak a $100$ és $110$ sorban igaz: $\neg\varphi \Leftrightarrow (a \wedge \neg b \wedge \neg c) \vee (a \wedge b \wedge \neg c)$. Tagadva:
+
+$$
+\varphi \Leftrightarrow \neg(a \wedge \neg b \wedge \neg c) \wedge \neg(a \wedge b \wedge \neg c) \Leftrightarrow (\neg a \vee b \vee c) \wedge (\neg a \vee \neg b \vee c)
+$$
+
+Egyszerűbb fejben: a KNF a **0-s sorokból** jön, és minden 0-s sorhoz az a klóz tartozik, amely épp ott hamis (az 1 értékű betű tagadva, a 0 értékű ponáltan).
+</Pelda>
+
+### Második módszer: átalakításokkal
+
+<Lepesek>
+<Lepes>
+Implikáció (és ekvivalencia) eltüntetése: $A \supset B \Leftrightarrow \neg A \vee B$.
+</Lepes>
+<Lepes>
+Tagadások bevitele az atomokig: De Morgan és kettős tagadás.
+</Lepes>
+<Lepes>
+Disztributivitás, amíg a $\wedge$ és a $\vee$ jó sorrendben nem követi egymást: KNF-hez $(A \wedge B) \vee C \Leftrightarrow (A \vee C) \wedge (B \vee C)$, DNF-hez $(A \vee B) \wedge C \Leftrightarrow (A \wedge C) \vee (B \wedge C)$.
+</Lepes>
+</Lepesek>
+
+<Pelda cim="az előadásról: (a ∧ ¬c) ∨ ¬(¬c ⊃ b)">
+1. $(a \wedge \neg c) \vee \neg(\neg\neg c \vee b)$
+2. $(a \wedge \neg c) \vee (\neg\neg\neg c \wedge \neg b)$ (De Morgan)
+3. $(a \wedge \neg c) \vee (\neg c \wedge \neg b)$ (kettős tagadás). **Ez már DNF.**
+4. $(a \vee (\neg c \wedge \neg b)) \wedge (\neg c \vee (\neg c \wedge \neg b))$, itt $A = a$, $B = \neg c$, $C = \neg c \wedge \neg b$
+5. $(a \vee \neg c) \wedge (a \vee \neg b) \wedge (\neg c \vee \neg c) \wedge (\neg c \vee \neg b)$. **Ez KNF.** (A $\neg c \vee \neg c$ helyett $\neg c$ is írható.)
+</Pelda>
+
+Lépésenként, ellenőrzéssel: [Normálformák lecke](/logika-nullarol/normalformak).
+
+## Feladatok a gyakorlatról
+
+<Feladat cim="1. változótiszta alak">
+Hozd változótiszta alakra ($x, y, z$ változó, $c$ konstans)!
+
+a) $\forall y \exists x \neg P(x, y) \vee Q(x, y) \supset \forall x \forall y\, S(x, y)$
+
+b) $\forall y \exists x(\neg P(x, y) \vee Q(x, y)) \supset \exists x \neg(S(x, c) \supset \forall x R(x))$
+
+c) $\forall x(\exists x \neg P(c, x) \vee \exists y Q(x, y) \wedge \exists x S(x, c) \supset R(x))$
+
+<Megoldas>
+Előbb mindig azt nézd meg, mi **szabad**: azokhoz nem nyúlunk.
+
+a) A kvantorok csak a legközelebbi részformulára hatnak: a $Q(x, y)$-ban $x$ és $y$ szabad. A kötötteket átnevezzük:
+$\forall u \exists v \neg P(v, u) \vee Q(x, y) \supset \forall w \forall z\, S(w, z)$
+
+b) Itt nincs szabad változó, de az $x$-et három kvantor is köti:
+$\forall y \exists x(\neg P(x, y) \vee Q(x, y)) \supset \exists z \neg(S(z, c) \supset \forall u R(u))$
+
+c) A külső $\forall x$ köti a $Q(x, y)$-beli és az $R(x)$-beli $x$-et; a $\exists x \neg P(c, x)$ és a $\exists x S(x, c)$ saját $x$-et köt:
+$\forall x(\exists u \neg P(c, u) \vee \exists y Q(x, y) \wedge \exists z S(z, c) \supset R(x))$
+</Megoldas>
+</Feladat>
+
+<Feladat cim="2. azonos-e a vázuk?">
+a) $\forall y \exists x(\neg P(x, y) \vee Q(z, y)) \supset \exists x \neg(S(x, c) \supset \forall x R(x))$
+
+b) $\forall x \exists z(\neg P(x, y) \vee Q(z, y)) \supset \exists y \neg(S(y, c) \supset \forall y R(y))$
+
+<Megoldas>
+Az előtagban a vázak: a) $\forall\exists(\neg P(\_^{\exists}, \_^{\forall}) \vee Q(z, \_^{\forall}))$, b) $\forall\exists(\neg P(\_^{\forall}, y) \vee Q(\_^{\exists}, y))$. Az a)-ban $z$ szabad, a b)-ben $y$, és a kvantorok más helyeket kötnek. Az utótagok váza megegyezik ($\exists\neg(S(\_, c) \supset \forall R(\_))$), de az előtagoké nem, így **nem azonos a vázuk**: a két formula nem variánsa egymásnak.
+</Megoldas>
+</Feladat>
+
+<Feladat cim="3. prenex-e?">
+a) $\forall y \exists x \neg P(x, y) \vee Q(x, y)$ b) $\forall y \exists x(\neg P(x, y) \vee Q(x, y))$ c) $\forall x \forall y(P(x, y) \supset \neg Q(x, c))$ d) $\forall x\big((Q(x, x) \supset P(x, c)) \supset \neg(\forall x P(x) \vee \forall x R(x))\big)$ e) $\neg\forall x \forall y(P(x, y) \supset \neg R(c))$ f) $\neg P(x, y) \vee Q(x, y)$
+
+<Megoldas>
+- a) **nem**: a kvantorok hatásköre csak $\neg P(x, y)$, a $\vee$ már kívül van.
+- b) **igen**.
+- c) **igen**.
+- d) **nem**: belül is vannak kvantorok.
+- e) **nem**: a tagadás a kvantorok előtt áll.
+- f) **igen**: a kvantormentes formula is prenex.
+</Megoldas>
+</Feladat>
+
+<Feladat cim="2.13 (a)">
+Prenex alakra: $\forall x P(x) \supset \neg\exists x P(x) \vee Q(x, c)$
+
+<Megoldas>
+A $Q(x, c)$-ben az $x$ szabad! A $\vee$ erősebben köt, mint a $\supset$.
+
+1. Változótiszta: $\forall y P(y) \supset \neg\exists z P(z) \vee Q(x, c)$
+2. De Morgan: $\forall y P(y) \supset \forall z \neg P(z) \vee Q(x, c)$
+3. A $\vee$-ból: $\forall y P(y) \supset \forall z(\neg P(z) \vee Q(x, c))$
+4. Előtagból megfordul, utótagból marad: $\exists y \forall z\big(P(y) \supset \neg P(z) \vee Q(x, c)\big)$
+</Megoldas>
+</Feladat>
+
+<Feladat cim="2.13 (b)">
+Prenex alakra: $\exists x \forall y P(x, y) \vee \exists x \forall y Q(x, y)$
+
+<Megoldas>
+Átnevezéssel: $\exists x \forall y P(x, y) \vee \exists z \forall w Q(z, w)$, és kihozva: $\exists x \forall y \exists z \forall w(P(x, y) \vee Q(z, w))$.
+
+Rövidebben: a $\exists$ szétosztható a $\vee$-on, így $\exists x(\forall y P(x, y) \vee \forall w Q(x, w))$, azaz $\exists x \forall y \forall w(P(x, y) \vee Q(x, w))$. Mindkettő helyes.
+</Megoldas>
+</Feladat>
+
+<Feladat cim="2.13 (h)">
+Prenex alakra: $\forall x(\exists y Q(x, y) \supset \forall x P(x)) \supset \neg(\forall x P(x) \vee \forall x R(x))$
+
+<Megoldas>
+1. Változótiszta: $\forall x(\exists y Q(x, y) \supset \forall z P(z)) \supset \neg(\forall u P(u) \vee \forall v R(v))$
+2. Tagadás be: $\neg(\forall u P(u) \vee \forall v R(v)) \Leftrightarrow \exists u \neg P(u) \wedge \exists v \neg R(v)$
+3. Belül: $\exists y Q(x, y) \supset \forall z P(z) \Leftrightarrow \forall y \forall z(Q(x, y) \supset P(z))$; az utótag $\exists u \exists v(\neg P(u) \wedge \neg R(v))$.
+4. A külső előtag kvantorai megfordulnak ($\forall x \forall y \forall z \to \exists x \exists y \exists z$):
+
+$$
+\exists x \exists y \exists z \exists u \exists v\big((Q(x, y) \supset P(z)) \supset \neg P(u) \wedge \neg R(v)\big)
+$$
+</Megoldas>
+</Feladat>
+
+<Feladat cim="8.I.9">
+Melyik formulának konjunktív normálformája az $X \wedge Y$? (a) $X \wedge Y \wedge \neg Z$ (b) $\neg(\neg X \vee \neg Y)$ (c) $X \supset (Y \vee \neg X)$ (d) $(X \supset Y) \supset (\neg Y \supset \neg X)$
+
+<Megoldas>
+Csak a **(b)**-nek: De Morgannal $\neg(\neg X \vee \neg Y) \Leftrightarrow X \wedge Y$. Az (a) erősebb (még $\neg Z$ is kell), a (c) $\Leftrightarrow \neg X \vee Y$, a (d) pedig érvényes formula (a kontrapozíció), nem $X \wedge Y$.
+</Megoldas>
+</Feladat>
+
+<Feladat cim="8.I.11">
+Hozd KNF-re és DNF-re: (a) $\neg(X \wedge Y \supset \neg X) \wedge \neg(X \wedge Y \supset \neg Y)$ (b) $\neg(X \wedge (Y \vee Z)) \supset (X \wedge Y) \vee Z$
+
+<Megoldas>
+(a) $\neg(A \supset B) \Leftrightarrow A \wedge \neg B$, ezért az első tag $X \wedge Y \wedge \neg\neg X \Leftrightarrow X \wedge Y$, a második ugyanígy. Az egész $X \wedge Y$, ami **KNF is és DNF is** (két egyliterálos klóz, illetve egyetlen elemi konjunkció).
+
+(b) Az implikációt feloldva: $\neg\neg(X \wedge (Y \vee Z)) \vee (X \wedge Y) \vee Z \Leftrightarrow (X \wedge (Y \vee Z)) \vee (X \wedge Y) \vee Z$.
+
+- DNF: disztributivitással $(X \wedge Y) \vee (X \wedge Z) \vee (X \wedge Y) \vee Z$, és elnyeléssel ($(X \wedge Z) \vee Z \Leftrightarrow Z$): $(X \wedge Y) \vee Z$.
+- KNF: $(X \wedge Y) \vee Z \Leftrightarrow (X \vee Z) \wedge (Y \vee Z)$.
+</Megoldas>
+</Feladat>
+
+<Osszefoglalo>
+- Átnevezés csak kötött változón, és csak szabályosan (ne fogjon be szabad változót). Variáns = azonos váz.
+- Prenex alak: (1) $\equiv$ feloldása, (2) változótiszta alak, (3) tagadás a kvantorok alá, (4) kvantorok kihozása. Az implikáció **előtagjából** kihozott kvantor megfordul.
+- DNF: az igazságtábla 1-es soraiból; KNF: a 0-s sorokból (vagy $\neg\varphi$ DNF-jéből De Morgannal).
+- Átalakítással: implikáció el, tagadás be, disztributivitás.
+</Osszefoglalo>

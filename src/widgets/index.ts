@@ -4,8 +4,10 @@
 import { Aramkor } from './Aramkor';
 import { Atalakitas } from './Atalakitas';
 import { Besorolo } from './Besorolo';
+import { BezierGorbe } from './BezierGorbe';
 import { Definicio } from './Definicio';
 import { DiofantikusRacs } from './DiofantikusRacs';
+import { Egyesito } from './Egyesito';
 import { EkvivalenciaTeszt } from './EkvivalenciaTeszt';
 import { ElsorenduVizsgalo } from './ElsorenduVizsgalo';
 import { EuklideszAlgoritmus } from './EuklideszAlgoritmus';
@@ -19,6 +21,7 @@ import { FormulaValasz } from './FormulaValasz';
 import { FuggvenyTranszformacio } from './FuggvenyTranszformacio';
 import { Gyakorlo } from './Gyakorlo';
 import { HalmazKalkulator } from './HalmazKalkulator';
+import { HermiteIv } from './HermiteIv';
 import { ImplikacioDiagram } from './ImplikacioDiagram';
 import { IndukcioDomino } from './IndukcioDomino';
 import { IndukcioEllenorzo } from './IndukcioEllenorzo';
@@ -55,8 +58,10 @@ import { PontRako } from './PontRako';
 import { Primtenyezok } from './Primtenyezok';
 import { RelacioFelfedezo } from './RelacioFelfedezo';
 import { Reszleges } from './Reszleges';
+import { RezolucioMuhely } from './RezolucioMuhely';
 import { SzabadKotott } from './SzabadKotott';
 import { SzamValasz } from './SzamValasz';
+import { TablaEpito } from './TablaEpito';
 import { TablaKitolto } from './TablaKitolto';
 import { TermFa } from './TermFa';
 import { Tetel } from './Tetel';
@@ -74,8 +79,10 @@ export const mdxComponents = {
   Aramkor,
   Atalakitas,
   Besorolo,
+  BezierGorbe,
   Definicio,
   DiofantikusRacs,
+  Egyesito,
   EkvivalenciaTeszt,
   ElsorenduVizsgalo,
   EuklideszAlgoritmus,
@@ -89,6 +96,7 @@ export const mdxComponents = {
   FuggvenyTranszformacio,
   Gyakorlo,
   HalmazKalkulator,
+  HermiteIv,
   ImplikacioDiagram,
   IndukcioDomino,
   IndukcioEllenorzo,
@@ -125,8 +133,10 @@ export const mdxComponents = {
   Primtenyezok,
   RelacioFelfedezo,
   Reszleges,
+  RezolucioMuhely,
   SzabadKotott,
   SzamValasz,
+  TablaEpito,
   TablaKitolto,
   TermFa,
   Tetel,

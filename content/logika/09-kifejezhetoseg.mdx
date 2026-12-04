@@ -1,0 +1,133 @@
+---
+cim: Műveletek kifejezése egymással
+osszefoglalo: "Mely logikai műveletek fejezhetők ki másokkal: a ¬ mellé elég a ∧, a ∨ vagy a ⊃ is, a kvantorok egymással kifejezhetők, és a nand, illetve a nor egymagában is elég mindenhez."
+kulcsszavak: [kifejezhetőség, funkcionálisan teljes, nand, nor, Peirce-vonás, sem-sem, Sheffer, kétváltozós művelet, kizáró vagy, idempotencia]
+forras: eloadas05-2026.pdf 20–29. dia · gyak05-2026.pdf 2–4. dia (8.I.7)
+---
+
+<LogikaTerkep />
+
+Az öt logikai jel ($\neg, \wedge, \vee, \supset, \equiv$) között sok átfedés van: néhánnyal a többi kiírható. Ez nemcsak elméleti érdekesség. A szemantikus tábla, a normálformák és a rezolúció mind arra épít, hogy a formulát kevesebb fajta jellel írjuk fel.
+
+## Az alap ekvivalenciák
+
+Ezeket érdemes fejből tudni. Mindegyik ellenőrizhető igazságtáblával ([Nevezetes törvények](/logika/nevezetes-torvenyek#hogyan-bizonyitunk-ekvivalenciat)).
+
+| ekvivalencia | szóban |
+|---|---|
+| $A \supset B \Leftrightarrow \neg A \vee B$ | az implikáció csak akkor hamis, ha $A$ igaz és $B$ hamis |
+| $A \supset B \Leftrightarrow \neg(A \wedge \neg B)$ | „nem lehet, hogy $A$, de nem $B$” |
+| $A \wedge B \Leftrightarrow \neg(A \supset \neg B)$ | |
+| $A \vee B \Leftrightarrow \neg A \supset B$ | „ha nem $A$, akkor $B$” |
+| $A \vee B \Leftrightarrow \neg(\neg A \wedge \neg B)$ | De Morgan |
+| $A \wedge B \Leftrightarrow \neg(\neg A \vee \neg B)$ | De Morgan |
+| $A \equiv B \Leftrightarrow (A \supset B) \wedge (B \supset A)$ | |
+
+<Tetel cim="kifejezhetőség">
+A $\vee, \wedge, \supset, \equiv$ bármelyike kifejezhető a következő párok bármelyikével: $\{\neg, \vee\}$, $\{\neg, \wedge\}$, $\{\neg, \supset\}$.
+</Tetel>
+
+Például $\{\neg, \wedge\}$ esetén: a $\vee$ De Morgannal, a $\supset$ a $\neg(A \wedge \neg B)$ alakkal, a $\equiv$ pedig a $\supset$ és a $\wedge$ segítségével írható fel.
+
+### A kvantorok is kifejezhetők egymással
+
+<Tetel>
+$$
+\exists x\, A \Leftrightarrow \neg\forall x\, \neg A \qquad\qquad \forall x\, A \Leftrightarrow \neg\exists x\, \neg A
+$$
+</Tetel>
+
+Ez a [kvantoros De Morgan-törvények](/logika/kvantoros-torvenyek#a-kvantorok-tagadasa) mindkét oldalának tagadása, a kettős tagadás elhagyásával. „Van, aki eljött” = „nem igaz, hogy senki sem jött el”.
+
+## Hány művelet van egyáltalán?
+
+Egy kétváltozós művelet egy 4 soros igazságtábla, minden sorba 0 vagy 1 kerül, ezért $2^4 = 16$ kétváltozós művelet van (egyváltozós $2^2 = 4$: konstans igaz, identitás, tagadás, konstans hamis). Az előadás táblázatában az $x_1, x_2$ sorok sorrendje 11, 10, 01, 00:
+
+| | 11 | 10 | 01 | 00 | |
+|---|---|---|---|---|---|
+| $\circ_2$ | 1 | 1 | 1 | 0 | $\vee$ |
+| $\circ_5$ | 1 | 0 | 1 | 1 | $\supset$ |
+| $\circ_7$ | 1 | 0 | 0 | 1 | $\equiv$ |
+| $\circ_8$ | 1 | 0 | 0 | 0 | $\wedge$ |
+| $\circ_{10}$ | 0 | 1 | 1 | 0 | kizáró vagy |
+| $\circ_9$ | 0 | 1 | 1 | 1 | **nand**: $\neg(A \wedge B)$ |
+| $\circ_{15}$ | 0 | 0 | 0 | 1 | **nor**: $\neg(A \vee B)$, „sem-sem” |
+
+<Tetel cim="egyetlen művelet is elég">
+A nand egymagában kifejezi az összes többi műveletet, és a nor is.
+</Tetel>
+
+## Kifejezés nanddal
+
+Írjuk $A \uparrow B$-nek az $A$ nand $B$-t, azaz $\neg(A \wedge B)$-t.
+
+<Pelda cim="az előadásról: ¬ és ∧">
+$$
+\neg A \Leftrightarrow \neg(A \wedge A) \Leftrightarrow A \uparrow A
+$$
+
+$$
+A \wedge B \Leftrightarrow \neg\neg(A \wedge B) \Leftrightarrow \neg(A \uparrow B) \Leftrightarrow \neg\big((A \uparrow B) \wedge (A \uparrow B)\big) \Leftrightarrow (A \uparrow B) \uparrow (A \uparrow B)
+$$
+
+A lépések indoklása sorban: kettős tagadás; a nand definíciója; **idempotencia** ($X \Leftrightarrow X \wedge X$, itt $X = A \uparrow B$); megint a nand definíciója.
+</Pelda>
+
+<Tipp cim="miért kell az A ⇔ A ∧ A?">
+Ez a lépés a trükk kulcsa: a nand mindig két argumentumot vár, a tagadás csak egyet. Az idempotenciával egy formulából „kettőt csinálunk”: $\neg X \Leftrightarrow \neg(X \wedge X) \Leftrightarrow X \uparrow X$. Ezért érdemes olyan magától értetődő dolgokat is kimondani, mint $A \Leftrightarrow A \wedge A$.
+</Tipp>
+
+## Kifejezés norral (Peirce-vonás)
+
+<Feladat cim="8.I.7">
+Legyen $A \circ B \Leftrightarrow \neg A \wedge \neg B$ (Peirce-vonás, „sem $A$, sem $B$”). Fejezd ki a $\neg$, $\vee$, $\wedge$ jeleket a $\circ$ segítségével!
+
+<Megoldas>
+A gondolatmenet ugyanaz, mint a nandnál, csak a $\wedge$ helyett a $\vee$ szerepel benne ($A \circ B \Leftrightarrow \neg(A \vee B)$, De Morgan miatt).
+
+**Tagadás** (idempotencia):
+$$
+\neg A \Leftrightarrow \neg A \wedge \neg A \Leftrightarrow A \circ A
+$$
+
+**Diszjunkció** (kettős tagadás, De Morgan, majd a tagadás az előbb kapott alakkal):
+$$
+A \vee B \Leftrightarrow \neg\neg(A \vee B) \Leftrightarrow \neg(\neg A \wedge \neg B) \Leftrightarrow \neg(A \circ B) \Leftrightarrow (A \circ B) \circ (A \circ B)
+$$
+
+**Konjunkció** (kettős tagadás, a $\circ$ definíciója $\neg A$-ra és $\neg B$-re):
+$$
+A \wedge B \Leftrightarrow \neg\neg A \wedge \neg\neg B \Leftrightarrow (\neg A) \circ (\neg B) \Leftrightarrow (A \circ A) \circ (B \circ B)
+$$
+
+Ellenőrzés a $\wedge$-ra, ha $A = 1, B = 0$: $A \circ A = 0$, $B \circ B = 1$, és $0 \circ 1 = 0$. ✓
+</Megoldas>
+</Feladat>
+
+<Feladat cim="a ∨ és a ⊃ nanddal">
+Fejezd ki az $A \vee B$ és az $A \supset B$ formulát csak a nand ($\uparrow$) segítségével!
+
+<Megoldas>
+$$
+A \vee B \Leftrightarrow \neg(\neg A \wedge \neg B) \Leftrightarrow \neg A \uparrow \neg B \Leftrightarrow (A \uparrow A) \uparrow (B \uparrow B)
+$$
+
+$$
+A \supset B \Leftrightarrow \neg(A \wedge \neg B) \Leftrightarrow A \uparrow \neg B \Leftrightarrow A \uparrow (B \uparrow B)
+$$
+</Megoldas>
+</Feladat>
+
+<Kviz
+  kerdes="Melyik igaz? A ⊃ B ⇔ …"
+  valaszok={["¬A ∨ B", "A ∨ ¬B", "¬(A ∧ B)", "¬A ⊃ ¬B"]}
+  helyes={0}
+  magyarazat="Az implikáció csak az A = 1, B = 0 sorban hamis; a ¬A ∨ B is pontosan ott hamis. A ¬A ⊃ ¬B a megfordítás kontrapozíciója, az nem ugyanaz."
+/>
+
+<Osszefoglalo>
+- $A \supset B \Leftrightarrow \neg A \vee B \Leftrightarrow \neg(A \wedge \neg B)$, és $A \equiv B \Leftrightarrow (A \supset B) \wedge (B \supset A)$.
+- A $\neg$ mellé a $\wedge$, a $\vee$ és a $\supset$ közül bármelyik elég; $\exists x A \Leftrightarrow \neg\forall x \neg A$.
+- 16 kétváltozós művelet van. A nand ($\neg(A \wedge B)$) és a nor ($\neg A \wedge \neg B$) egymagában is mindent kifejez.
+- A trükk: $\neg A \Leftrightarrow A \uparrow A$ (idempotencia), utána kettős tagadás és De Morgan.
+</Osszefoglalo>

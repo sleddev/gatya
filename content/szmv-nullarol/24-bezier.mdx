@@ -1,0 +1,97 @@
+---
+cim: Bézier-görbe
+osszefoglalo: "Görbe kontrollpontokból: csak az első és az utolsó ponton megy át. Bernstein-polinomok, a de Casteljau-szerkesztés, a végpontbeli érintők, és Hermite-ív csatlakoztatása a Bézier-görbéhez."
+allapot: lecke
+kulcsszavak: [Bézier-görbe, kontrollpont, Bernstein-polinom, binomiális együttható, de Casteljau, érintővektor, C1 csatlakozás, nchoosek]
+forras: SzMV gyakorlófeladatok (2026) 10–11. · bezier_gorbe_bernstein_polinomokkal.m · hermite_iv_bezier_gorbe_csatlakozas.m
+---
+
+<Lecke>
+
+<Kartya cim="Mágnesek">
+A Hermite-ív minden megadott ponton **átmegy**. A **Bézier-görbe** csak az **első** és az **utolsó** kontrollponton; a közbülsők csak maguk felé húzzák, mint a mágnesek. Ezért kedvelik a rajzprogramok: a pontokat húzogatva kiszámíthatóan lehet alakítani.
+
+<BezierGorbe />
+
+<Valasztas valaszok={["Csak P0-n és P4-en", "Mind az öt ponton", "Egyiken sem"]} helyes={0} miert={["", "Az a Hermite-ív lenne.", "Az első és az utolsó ponton mindig átmegy."]}>
+Húzogasd a pontokat! Melyik kontrollponton megy át mindig a görbe?
+</Valasztas>
+</Kartya>
+
+<Kartya cim="A képlet">
+$$
+\mathbf{b}(t) = \sum_{i=0}^{n} \binom{n}{i} t^i (1 - t)^{n-i} P_i, \qquad t \in [0, 1]
+$$
+
+Három pontra ($n = 2$): $\mathbf{b}(t) = (1 - t)^2 P_0 + 2t(1 - t) P_1 + t^2 P_2$.
+
+<SzamValasz helyes={["2", "2"]} forma="vektor" tipp="t = 0,5-nél a súlyok: (1 − t)² = 1/4, 2t(1 − t) = 1/2, t² = 1/4." magyarazat="1/4 · (0, 0) + 1/2 · (2, 4) + 1/4 · (4, 0) = (1, 2) + (1, 0) = (2, 2).">
+$P_0 = (0, 0)$, $P_1 = (2, 4)$, $P_2 = (4, 0)$. Hol van a görbe $t = 0{,}5$-nél?
+</SzamValasz>
+</Kartya>
+
+<Kartya cim="De Casteljau: szerkesztéssel">
+Ugyanez szerkesztve: oszd fel a kontrollpoligon oldalait $t : (1 - t)$ arányban (most felezd), kösd össze az osztópontokat, és ismételd.
+
+- $P_0 P_1$ felezőpontja $(1, 2)$, $P_1 P_2$ felezőpontja $(3, 2)$.
+- A kettő felezőpontja $(2, 2)$: épp a görbe pontja.
+
+<Valasztas valaszok={["Igen: a de Casteljau-szerkesztés mindig a Bernstein-képlet pontját adja", "Csak t = 0,5-nél egyezik"]} helyes={0} miert={["", "Bármely t-re egyezik, csak akkor t : (1 − t) arányban kell osztani."]}>
+Véletlen az egyezés?
+</Valasztas>
+</Kartya>
+
+<Kartya cim="Érintők a végpontokban">
+$$
+\mathbf{b}'(0) = n\,(P_1 - P_0), \qquad \mathbf{b}'(1) = n\,(P_n - P_{n-1})
+$$
+
+A görbe a kontrollpoligon első oldalának irányában indul, és az utolsóéban érkezik. A szorzó a **fokszám**: a pontok száma mínusz egy.
+
+<SzamValasz helyes={["40", "80"]} forma="vektor" tipp="n = 4 (öt pont). P₁ − P₀ = (10, 20)." magyarazat="4 · (10, 20) = (40, 80).">
+10. feladat: kontrollpontok $(10, 20)$, $(20, 40)$, $(40, 40)$, $(50, 20)$, $(20, 10)$. Mi a kezdőpontbeli érintővektor?
+</SzamValasz>
+
+<SzamValasz helyes={["-120", "-40"]} forma="vektor" tipp="4 · (P₄ − P₃), ahol P₄ = (20, 10), P₃ = (50, 20)." hibak={{ "-30;-10": "Ez csak P₄ − P₃; szorozd meg a fokszámmal (4)!" }}>
+És a végpontbeli?
+</SzamValasz>
+</Kartya>
+
+<Kartya cim="MATLAB-ban">
+```matlab
+n = length(px) - 1;
+cx(t) = 0*t;  cy(t) = 0*t;
+for i = 0:n
+    cx(t) = cx(t) + nchoosek(n, i) * t^i * (1-t)^(n-i) * px(i+1);
+    cy(t) = cy(t) + nchoosek(n, i) * t^i * (1-t)^(n-i) * py(i+1);
+end
+fplot(cx, cy, [0 1])
+```
+
+<Valasztas valaszok={["Mert a MATLAB 1-től indexel, a képlet 0-tól", "Mert a P₀ pontot kihagyjuk"]} helyes={0} miert={["", "Nem hagyunk ki semmit: i = 0-nál px(1), azaz P₀ szerepel."]}>
+Miért `px(i+1)` és nem `px(i)`?
+</Valasztas>
+</Kartya>
+
+<Kartya cim="Csatlakoztatás">
+11. feladat: egy Hermite-ívet csatlakoztatunk $C^1$-folytonosan a 10. feladat Bézier-görbéjéhez.
+
+<Valasztas valaszok={["Kezdőpont (20, 10), kezdő érintő (−120, −40)", "Kezdőpont (10, 20), kezdő érintő (40, 80)", "Kezdőpont (20, 10), kezdő érintő (−30, −10)"]} helyes={0} miert={["", "Ez a Bézier-görbe eleje, nem a vége.", "Az érintő n(P₄ − P₃), a fokszámmal szorozva."]}>
+Mi a két kötött feltétel?
+</Valasztas>
+
+A maradék két feltétel (még két pont) szabadon választható. Ha az utolsó a Bézier kezdőpontja, zárt görbét kapunk.
+
+<BezierGorbe csatlakozas decasteljau={false} />
+</Kartya>
+
+<Kartya cim="Röviden">
+<Osszefoglalo>
+- $\mathbf{b}(t) = \sum \binom{n}{i} t^i (1-t)^{n-i} P_i$, $t \in [0, 1]$; csak $P_0$-n és $P_n$-en megy át.
+- De Casteljau: oldalak felosztása $t : (1 - t)$ arányban, ismételve.
+- Végpontbeli érintők: $n\,(P_1 - P_0)$ és $n\,(P_n - P_{n-1})$, $n$ a fokszám.
+- $C^1$ csatlakozás: a következő ív innen indul, ezzel az érintővel. MATLAB: `nchoosek`, `px(i+1)`.
+</Osszefoglalo>
+</Kartya>
+
+</Lecke>

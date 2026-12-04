@@ -1,0 +1,102 @@
+---
+cim: Felületek és síkok
+osszefoglalo: "Két paraméter: felület. Felületi pont, paramétervonal, explicit z = f(x, y) felület, metszet az xy síkkal, sík egyenlete és normálvektora, és a MATLAB-parancsok hozzá."
+allapot: lecke
+kulcsszavak: [paraméteres felület, paramétervonal, explicit felület, metszet, xy sík, sík, normálvektor, torzításmentes, fsurf, fplot3, fimplicit, axis equal]
+forras: SzMV gyakorlófeladatok (2026) 1–4.
+---
+
+<Lecke>
+
+<Kartya cim="Egy paraméter: görbe, kettő: felület">
+A paraméteres görbénél egy $t$ futott, és a pont egy vonalat írt le: $(x(t), y(t))$. Ha **két** paraméter fut, $u$ és $v$, a térbeli pont $(x(u, v), y(u, v), z(u, v))$ egy **felületet** söpör végig.
+
+<Valasztas valaszok={["görbe", "felület", "pont"]} helyes={1} miert={["Görbéhez egy paraméter kell.", "", "Ahhoz egy paraméter sem kell."]}>
+Mit ír le $(u + v,\ u - v,\ uv)$, ha $u$ és $v$ is a $[-1, 1]$ intervallumon fut?
+</Valasztas>
+</Kartya>
+
+<Kartya cim="Felületi pont">
+A felület egy pontja: helyettesítsd be mindkét paramétert.
+
+<SzamValasz helyes={["3", "1", "2"]} forma="vektor" tipp="x = u + v, y = u − v, z = u · v, és u = 2, v = 1.">
+Mi a $(u + v,\ u - v,\ uv)$ felület pontja az $u = 2$, $v = 1$ paraméterértékeknél?
+</SzamValasz>
+
+<SzamValasz helyes={["5780/3", "390", "-125"]} forma="vektor" tures={0.001} tipp="x = 10 − 1000/3 + 10 · 225, y = 15 − 3375/3 + 15 · 100, z = 100 − 225." magyarazat="x ≈ 1926,67, y = 390, z = −125.">
+1. feladat: $x = u - \frac{u^3}{3} + uv^2$, $y = v - \frac{v^3}{3} + vu^2$, $z = u^2 - v^2$. Mi a $P$ pont $u = 10$, $v = 15$ mellett?
+</SzamValasz>
+</Kartya>
+
+<Kartya cim="Paramétervonalak">
+Ha az egyik paramétert **rögzítjük**, a másik fut: ez egy görbe a felületen, a **paramétervonal**. Az $u = 10$ és a $v = 15$ vonal a $P$ pontban metszi egymást.
+
+<Valasztas valaszok={["(1 + v, 1 − v, v): egy egyenes", "(u + 1, u − 1, u): egy egyenes", "egy pont"]} helyes={0} sym miert={["", "Ez a v = 1 vonal.", "Az lenne, ha mindkét paramétert rögzítenénk."]}>
+Mi a $(u + v,\ u - v,\ uv)$ felület $u = 1$ paramétervonala?
+</Valasztas>
+
+MATLAB-ban a vonal: `fplot3(subs(x, u, 10), subs(y, u, 10), subs(z, u, 10), [-25 25])`.
+</Kartya>
+
+<Kartya cim="Explicit felület">
+A $z = f(x, y)$ függvény grafikonja is felület: minden $(x, y)$ fölé $f(x, y)$ magasságban kerül egy pont.
+
+<SzamValasz helyes="0.8544" tures={0.001} tipp="z = √(1 − 0,25 − 0,5 · 0,04) = √0,73." magyarazat="A felületi pont (0,5; 0,2; 0,8544). Ez a felület az x² + 0,5y² + z² = 1 ellipszoid felső fele.">
+2. feladat: a $z = \sqrt{1 - x^2 - 0{,}5y^2}$ felület melyik magasságban van a $(0{,}5;\ 0{,}2)$ pont fölött? (4 tizedes)
+</SzamValasz>
+</Kartya>
+
+<Kartya cim="Metszet az xy síkkal">
+Az $xy$ síkban $z = 0$. A felület tehát ott metszi, ahol $f(x, y) = 0$: ez egy **implicit görbe**.
+
+<Valasztas valaszok={["sin x + cos(y)/x = 0", "sin x = 0", "x = 0"]} helyes={0} sym miert={["", "A cos(y)/x tag is számít.", "x = 0 ki sincs a tartományban (x ∈ [0,1; 5])."]}>
+3. feladat: mi a $z = \sin x + \frac{\cos y}{x}$ felület és az $xy$ sík metszetének egyenlete?
+</Valasztas>
+
+MATLAB: `fsurf(f, [0.1 5 -6 6])`, majd `fimplicit(f, [0.1 5 -6 6])`, ami épp a $z = 0$ síkba rajzol.
+</Kartya>
+
+<Kartya cim="Síkok">
+A sík egyenlete $ax + by + cz = d$, a **normálvektora** $(a, b, c)$.
+
+<SzamValasz helyes={["1", "-2", "3"]} forma="vektor">
+Mi az $x - 2y + 3z = 4$ sík normálvektora?
+</SzamValasz>
+
+Ábrázoláshoz rendezd $z$-re, és rajzold explicit felületként:
+
+<SzamValasz helyes="(4 - x + 2*y)/3" valtozok={["x", "y"]} mezok={["z ="]}>
+Fejezd ki a $z$-t az $x - 2y + 3z = 4$ egyenletből!
+</SzamValasz>
+</Kartya>
+
+<Kartya cim="Három sík">
+4. feladat: $x + y - z = 0$, $x - 2y + 3z = 4$, $2x - 0{,}5y + 4z = -2$.
+
+<Valasztas valaszok={["(2, −4, −2)", "(0, 0, 0)", "(1, 1, 2)"]} helyes={0} sym miert={["", "A második egyenletbe: 0 ≠ 4.", "A második egyenletbe: 1 − 2 + 6 = 5 ≠ 4."]} magyarazat="2 − 4 + 2 = 0, 2 + 8 − 6 = 4, 4 + 2 − 8 = −2. MATLAB-ban: [1 1 -1; 1 -2 3; 2 -0.5 4] \ [0; 4; -2].">
+Melyik pont van rajta mindhárom síkon?
+</Valasztas>
+</Kartya>
+
+<Kartya cim="Torzításmentesen">
+A feladatok azt kérik, hogy az ábra **torzításmentes** legyen.
+
+<Valasztas valaszok={["axis equal", "hold on", "grid on"]} helyes={0} sym miert={["", "Ez csak azt mondja meg, hogy a következő rajz ne törölje az előzőt.", "Ez rácsot rajzol."]}>
+Melyik MATLAB-parancs állítja be, hogy minden tengelyen azonos legyen az egység?
+</Valasztas>
+
+<Valasztas valaszok={["fsurf", "fplot3", "fimplicit"]} helyes={1} sym miert={["Az felületet rajzol.", "", "Az síkbeli implicit görbét rajzol."]}>
+Melyikkel rajzolsz térgörbét (például paramétervonalat)?
+</Valasztas>
+</Kartya>
+
+<Kartya cim="Röviden">
+<Osszefoglalo>
+- Paraméteres felület: $(x(u, v), y(u, v), z(u, v))$; pont: mindkét paraméter behelyettesítve; paramétervonal: az egyik rögzítve.
+- Explicit felület: $z = f(x, y)$. Metszet az $xy$ síkkal: $f(x, y) = 0$.
+- Sík: $ax + by + cz = d$, normálvektor $(a, b, c)$; ábrázoláshoz $z$-re rendezve.
+- MATLAB: `fsurf`, `fplot3`, `fimplicit`, `fimplicit3`, `plot3`; mindig `axis equal` és `hold on`.
+</Osszefoglalo>
+</Kartya>
+
+</Lecke>

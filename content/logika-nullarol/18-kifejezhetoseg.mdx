@@ -1,0 +1,94 @@
+---
+cim: Műveletek kifejezése egymással
+osszefoglalo: "Hogyan írható fel minden csak ¬ és ∧ (vagy ∨, vagy ⊃) segítségével, és miért elég egymagában a nand vagy a nor."
+allapot: lecke
+kulcsszavak: [kifejezhetőség, nand, nor, Peirce-vonás, idempotencia, De Morgan, csak negáció és konjunkció]
+forras: eloadas05-2026.pdf 20–29. dia · gyak05-2026.pdf 2–4. dia
+---
+
+<Lecke>
+
+<Kartya cim="Kevesebb jel is elég">
+Az öt jelünk ($\neg, \wedge, \vee, \supset, \equiv$) nem független egymástól. Az implikációról például már tudjuk: $A \supset B \Leftrightarrow \neg A \vee B$.
+
+Ez azt jelenti, hogy a $\supset$ „fölösleges”: ahol szerepel, kiírhatjuk helyette a $\neg$ és a $\vee$ jelet. A 2. ZH-ban erre épül minden: a táblához, a normálformákhoz és a rezolúcióhoz is kevesebb fajta jelre van szükség.
+
+<Valasztas valaszok={["¬A ∨ B", "A ∨ ¬B", "¬A ∧ B", "¬(A ∨ B)"]} helyes={0} sym miert={["", "Ez B ⊃ A.", "Ez csak akkor igaz, ha A hamis és B igaz; az A ⊃ B viszont például A = B = 1 esetén is igaz.", "Ez a nor."]}>
+$A \supset B \Leftrightarrow$ ?
+</Valasztas>
+</Kartya>
+
+<Kartya cim="Csak ¬ és ∧">
+A De Morgan-azonosság tagadott alakja kifejezi a $\vee$-t: $A \vee B \Leftrightarrow \neg(\neg A \wedge \neg B)$.
+
+Az implikáció pedig: $A \supset B$ csak akkor hamis, ha $A$ igaz és $B$ hamis, vagyis $A \supset B \Leftrightarrow \neg(A \wedge \neg B)$.
+
+<FormulaValasz helyes="¬(¬p ∧ ¬q)" jelek="¬∧" tipp="Kettős tagadás és De Morgan: p ∨ q ⇔ ¬¬(p ∨ q) ⇔ ¬(¬p ∧ ¬q).">
+Írd fel a $p \vee q$ formulát **csak** $\neg$ és $\wedge$ jellel!
+</FormulaValasz>
+
+<FormulaValasz helyes="¬(p ∧ ¬q)" jelek="¬∧" tipp="Mikor hamis a p ⊃ q? Ha p igaz és q hamis. Ezt tagadd!">
+És a $p \supset q$-t!
+</FormulaValasz>
+</Kartya>
+
+<Kartya cim="Az ekvivalencia is">
+$A \equiv B \Leftrightarrow (A \supset B) \wedge (B \supset A)$. Ha az implikációt már ki tudod fejezni, az ekvivalencia is megy.
+
+<FormulaValasz helyes="¬(p ∧ ¬q) ∧ ¬(q ∧ ¬p)" jelek="¬∧" tipp="(p ⊃ q) ∧ (q ⊃ p), és mindkét implikáció ¬(… ∧ ¬…) alakban.">
+Fejezd ki a $p \equiv q$-t csak $\neg$ és $\wedge$ jellel!
+</FormulaValasz>
+
+<Tipp>
+A $\neg$ mellé a $\wedge$ helyett a $\vee$ vagy a $\supset$ is elég. Például $A \wedge B \Leftrightarrow \neg(A \supset \neg B)$ és $A \vee B \Leftrightarrow \neg A \supset B$.
+</Tipp>
+
+<FormulaValasz helyes="¬(p ⊃ ¬q)" jelek="¬⊃" tipp="Mikor igaz a p ∧ q? Ha nem igaz, hogy p-ből ¬q következik.">
+Most fordítva: a $p \wedge q$-t írd fel csak $\neg$ és $\supset$ jellel!
+</FormulaValasz>
+</Kartya>
+
+<Kartya cim="Egyetlen jel: a nand">
+A **nand** ($A \uparrow B$) a konjunkció tagadása: $A \uparrow B \Leftrightarrow \neg(A \wedge B)$. Csak akkor hamis, ha mindkét tagja igaz.
+
+A trükk a tagadáshoz: mivel $A \Leftrightarrow A \wedge A$ (**idempotencia**),
+
+$$
+\neg A \Leftrightarrow \neg(A \wedge A) \Leftrightarrow A \uparrow A
+$$
+
+<Valasztas valaszok={["(A ↑ B) ↑ (A ↑ B)", "A ↑ (B ↑ B)", "(A ↑ A) ↑ (B ↑ B)"]} helyes={0} sym miert={["", "Ez A ⊃ B.", "Ez A ∨ B."]} magyarazat="A ∧ B ⇔ ¬¬(A ∧ B) ⇔ ¬(A ↑ B), és a tagadást már tudjuk: X ↑ X, ahol X = A ↑ B.">
+Melyik az $A \wedge B$?
+</Valasztas>
+</Kartya>
+
+<Kartya cim="Nanddal a vagy">
+$A \vee B \Leftrightarrow \neg(\neg A \wedge \neg B) \Leftrightarrow \neg A \uparrow \neg B$.
+
+<Valasztas valaszok={["(A ↑ A) ↑ (B ↑ B)", "(A ↑ B) ↑ (A ↑ B)", "A ↑ B"]} helyes={0} sym miert={["", "Ez A ∧ B.", "Ez ¬(A ∧ B)."]}>
+Most már csak a $\neg A$ és $\neg B$ helyére kell beírni a nandos alakot. Melyik az $A \vee B$?
+</Valasztas>
+</Kartya>
+
+<Kartya cim="Nor: „sem-sem”">
+A **nor**, más néven Peirce-vonás: $A \circ B \Leftrightarrow \neg A \wedge \neg B$, azaz „sem $A$, sem $B$”. Ugyanaz a játék, csak a szerepek cserélődnek (8.I.7):
+
+- $\neg A \Leftrightarrow \neg A \wedge \neg A \Leftrightarrow A \circ A$
+- $A \vee B \Leftrightarrow \neg(A \circ B) \Leftrightarrow (A \circ B) \circ (A \circ B)$
+- $A \wedge B \Leftrightarrow \neg A \circ \neg B \Leftrightarrow (A \circ A) \circ (B \circ B)$
+
+<Valasztas valaszok={["0", "1"]} helyes={0} miert={["", "Számold ki: A ∘ A = 0, B ∘ B = 1, és 0 ∘ 1 = ¬0 ∧ ¬1 = 0."]}>
+Ellenőrzés: ha $A = 1$, $B = 0$, mennyi $(A \circ A) \circ (B \circ B)$?
+</Valasztas>
+</Kartya>
+
+<Kartya cim="Röviden">
+<Osszefoglalo>
+- $A \supset B \Leftrightarrow \neg A \vee B \Leftrightarrow \neg(A \wedge \neg B)$; $A \vee B \Leftrightarrow \neg(\neg A \wedge \neg B)$; $A \equiv B \Leftrightarrow (A \supset B) \wedge (B \supset A)$.
+- A $\neg$ mellé a $\wedge$, a $\vee$ vagy a $\supset$ bármelyike elég.
+- Nand: $\neg A \Leftrightarrow A \uparrow A$, $A \wedge B \Leftrightarrow (A \uparrow B) \uparrow (A \uparrow B)$, $A \vee B \Leftrightarrow (A \uparrow A) \uparrow (B \uparrow B)$.
+- Nor ($\circ$): ugyanez, $\wedge$ és $\vee$ szerepe felcserélve. Minden lépést indokolj (kettős tagadás, De Morgan, idempotencia).
+</Osszefoglalo>
+</Kartya>
+
+</Lecke>

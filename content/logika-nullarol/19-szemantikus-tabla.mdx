@@ -1,0 +1,113 @@
+---
+cim: Szemantikus tábla
+osszefoglalo: "A formula literálokra bontása α és β szabályokkal, zárt és nyitott ág, és hogyan dönthető el így a kielégíthetőség, az érvényesség és a következmény."
+allapot: lecke
+kulcsszavak: [szemantikus tábla, tabló, α szabály, β szabály, literál, komplemens pár, zárt ág, nyitott ág, kielégíthető, érvényes, következmény, ellenpélda]
+forras: eloadas05-2026.pdf 31–55. dia · gyak05-2026.pdf 6–12. dia
+---
+
+<Lecke>
+
+<Kartya cim="Az ötlet">
+Az igazságtábla $n$ betűnél $2^n$ sor. A **szemantikus tábla** okosabb: a formulát addig bontja kisebb darabokra, amíg csak **literálok** (betűk vagy tagadott betűk) maradnak.
+
+Literálok halmaza pontosan akkor kielégíthető, ha **nincs benne komplemens pár** ($p$ és $\neg p$ együtt).
+
+<Valasztas valaszok={["{p, ¬q, r}", "{p, q, ¬p}", "{¬p, ¬q}", "{q, ¬r, r}"]} helyes={[0, 2]} sym miert={["", "p és ¬p: komplemens pár.", "", "r és ¬r: komplemens pár."]} magyarazat="Az {p, ¬q, r} modellje p = 1, q = 0, r = 1: ami ponált, igaz, ami tagadott, hamis.">
+Melyik literálhalmaz kielégíthető?
+</Valasztas>
+</Kartya>
+
+<Kartya cim="α: mindkettő kell">
+Mikor igaz a $p \wedge q$? Ha $p$ **és** $q$ is igaz. Ezért a $p \wedge q$ helyére a halmazba $p$-t és $q$-t írjuk. Ez az **α szabály**: a két rész **ugyanarra az ágra** kerül.
+
+Ugyanígy viselkedik a $\neg(p \vee q)$ ($\neg p$ és $\neg q$), a $\neg(p \supset q)$ ($p$ és $\neg q$) és a $\neg\neg p$ ($p$).
+
+<Valasztas valaszok={["p és ¬q", "¬p és q", "¬p vagy q"]} helyes={0} sym miert={["", "Fordítva: az implikáció csak akkor hamis, ha az előtag igaz.", "Ez a p ⊃ q felbontása lenne (β)."]}>
+Mi kerül a halmazba a $\neg(p \supset q)$ helyett?
+</Valasztas>
+</Kartya>
+
+<Kartya cim="β: elég az egyik">
+Mikor igaz a $p \vee q$? Ha $p$ igaz **vagy** $q$ igaz. Ilyenkor **kettéágazunk**: az egyik ágon $p$, a másikon $q$ folytatja. Ez a **β szabály**.
+
+β még: $p \supset q$ (ágak: $\neg p$ és $q$), és $\neg(p \wedge q)$ (ágak: $\neg p$ és $\neg q$).
+
+<Besorolo
+  utmutato="Kérdezd meg: mikor igaz? Ha mindkét résznek kell, α; ha elég az egyik, β."
+  opciok={["α (egy ág)", "β (elágazás)"]}
+  elemek={[
+    { kerdes: "p ∧ ¬q", helyes: 0, miert: "Mindkettő kell." },
+    { kerdes: "¬(p ∧ q)", helyes: 1, miert: "Elég, ha az egyik hamis." },
+    { kerdes: "¬(p ∨ q)", helyes: 0, miert: "Mindkettő hamis: ¬p és ¬q." },
+    { kerdes: "p ⊃ q", helyes: 1, miert: "¬p vagy q." },
+    { kerdes: "¬(p ⊃ q)", helyes: 0, miert: "p és ¬q." },
+    { kerdes: "¬¬p", helyes: 0, miert: "Egyetlen rész: p." }
+  ]}
+/>
+</Kartya>
+
+<Kartya cim="Zárt és nyitott">
+A felbontást addig folytatjuk, amíg minden levélen csak literálok maradnak.
+
+- Egy ág **zárt** (×), ha van rajta komplemens pár. Az ott leírt helyzet lehetetlen.
+- Egy ág **nyitott**, ha csupa literál, komplemens pár nélkül. Ez egy modell!
+- A **tábla zárt**, ha minden ága zárt: ekkor a formula **kielégíthetetlen**.
+
+<TablaEpito formula="p ∧ (¬q ∨ ¬p)">
+Építsd fel a tábláját! Kattints egy formulára, és mondd meg, milyen típusú.
+</TablaEpito>
+</Kartya>
+
+<Kartya cim="Még egy">
+<TablaEpito formula="(p ∨ q) ∧ (¬p ∧ ¬q)">
+Kielégíthető-e?
+</TablaEpito>
+
+<Tipp>
+Előbb mindig az α formulákat bontsd fel: azok nem ágaztatnak, így kisebb lesz a tábla.
+</Tipp>
+</Kartya>
+
+<Kartya cim="Érvényesség">
+A tábla a **kielégíthetetlenséget** vizsgálja. Hogyan döntjük el vele, hogy egy formula **érvényes** (mindig igaz)?
+
+<Valasztas valaszok={["Megépítjük A tábláját; érvényes, ha nyitott", "Megépítjük ¬A tábláját; érvényes, ha zárt", "Megépítjük A tábláját; érvényes, ha zárt"]} helyes={1} miert={["A nyitott tábla csak annyit mond, hogy A néha igaz.", "", "Akkor A kielégíthetetlen, épp az ellenkezője."]}>
+$A$ pontosan akkor érvényes, ha $\neg A$ kielégíthetetlen. Tehát:
+</Valasztas>
+
+<TablaEpito formula="¬((A ⊃ B) ∨ (B ⊃ C))">
+2.7: igazold, hogy $(A \supset B) \vee (B \supset C)$ érvényes! A gyökérben már a tagadása áll.
+</TablaEpito>
+</Kartya>
+
+<Kartya cim="Következmény">
+$\Gamma \models A$ akkor, ha nincs olyan interpretáció, amelyben a premisszák igazak, a konklúzió hamis. A gyökérbe tehát a **premisszák** és a **konklúzió tagadása** kerül; ha a tábla zárt, a következmény fennáll.
+
+<TablaEpito formulak={["X ⊃ ¬Y", "¬(X ⊃ (Y ⊃ Z))"]}>
+7.I.21 (a): $X \supset \neg Y \models X \supset (Y \supset Z)$?
+</TablaEpito>
+</Kartya>
+
+<Kartya cim="Ha nyitott marad">
+Ha a következmény tábláján marad nyitott ág, a következmény **nem** áll fenn, és a nyitott ág egy **ellenpélda**: a literáljai megadnak egy interpretációt, amelyben a premisszák igazak, a konklúzió hamis.
+
+<TablaEpito formulak={["p ⊃ q", "q ⊃ r", "r", "¬p"]}>
+7.I.23 (b): $p \supset q,\ q \supset r,\ r \models p$? ($p$: a 2 prím, $q$: a 2 a legkisebb prím, $r$: az 1 nem prím)
+</TablaEpito>
+
+<ModellKereso igaz={["p ⊃ q", "q ⊃ r", "r"]} hamis={["p"]} nincs={false}>
+Add meg az ellenpéldát: a premisszák igazak, a konklúzió ($p$) hamis.
+</ModellKereso>
+</Kartya>
+
+<Kartya cim="Röviden">
+<Osszefoglalo>
+- **α** (egy ágra mindkettő): $A \wedge B$, $\neg(A \vee B)$, $\neg(A \supset B)$, $\neg\neg A$. **β** (elágazás): $A \vee B$, $A \supset B$, $\neg(A \wedge B)$.
+- Ág **zárt**, ha van rajta komplemens pár; **tábla zárt** = minden ág zárt = kielégíthetetlen.
+- Érvényes-e $A$: $\neg A$ táblája. $\Gamma \models A$: $\Gamma$ és $\neg A$ táblája. Zárt → igen; nyitott ág → ellenpélda.
+- Előbb α, aztán β.
+</Osszefoglalo>
+</Kartya>
+
+</Lecke>

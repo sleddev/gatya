@@ -1,0 +1,160 @@
+---
+cim: Bézier-görbék
+osszefoglalo: "Bézier-görbe kontrollpontokból Bernstein-polinomokkal, a de Casteljau-szerkesztés, a kezdő- és végpontbeli érintővektor n(P₁ − P₀) és n(Pₙ − Pₙ₋₁), és Hermite-ív C¹-folytonos csatlakoztatása Bézier-görbéhez. MATLAB-kódokkal, a gyakorlófeladatok 10–11. feladatával."
+kulcsszavak: [Bézier-görbe, kontrollpont, kontrollpoligon, Bernstein-polinom, binomiális együttható, nchoosek, de Casteljau, érintővektor, konvex burok, C1 csatlakozás, zárt görbe, MATLAB]
+forras: SzMV gyakorlófeladatok (2026) 10–11. · bezier_gorbe_4_pontra.m · bezier_gorbe_bernstein_polinomokkal.m · hermite_iv_bezier_gorbe_csatlakozas.m · hermite_bezier_csatlakozas_zart_gorbe.m
+---
+
+A Hermite-ív **átmegy** a megadott pontokon. A Bézier-görbe másképp működik: csak az **első és az utolsó** kontrollponton megy át, a többi pont csak „húzza” maga felé, mint egy mágnes. Ezért a tervezőprogramok (vektorgrafika, betűtípusok, CAD) kedvence: a pontok mozgatásával kiszámíthatóan lehet alakítani.
+
+<BezierGorbe />
+
+## A képlet
+
+<Definicio>
+A $P_0, P_1, \dots, P_n$ **kontrollpontokhoz** tartozó $n$-edfokú Bézier-görbe:
+
+$$
+\mathbf{b}(t) = \sum_{i=0}^{n} B_{i,n}(t)\, P_i, \qquad B_{i,n}(t) = \binom{n}{i} t^i (1 - t)^{n - i}, \qquad t \in [0, 1]
+$$
+
+A $B_{i,n}$ a **Bernstein-polinomok**.
+</Definicio>
+
+<Pelda cim="négy pont (harmadfokú), bezier_gorbe_4_pontra.m">
+$n = 3$, és $\binom{3}{0} = 1$, $\binom{3}{1} = 3$, $\binom{3}{2} = 3$, $\binom{3}{3} = 1$:
+
+$$
+\mathbf{b}(t) = (1 - t)^3 P_0 + 3t(1 - t)^2 P_1 + 3t^2(1 - t) P_2 + t^3 P_3
+$$
+
+```matlab
+syms t
+px = [2, 3, 4, 5];  py = [2, 5, 5, 1];
+cx(t) = (1-t)^3*2 + 3*t*(1-t)^2*3 + 3*t^2*(1-t)*4 + t^3*5;
+cy(t) = (1-t)^3*2 + 3*t*(1-t)^2*5 + 3*t^2*(1-t)*5 + t^3*1;
+plot(px, py, 'r.-', 'MarkerSize', 24); hold on; axis equal
+fplot(cx, cy, [0 1], 'b')
+```
+</Pelda>
+
+Általános $n$-re ciklussal (`bezier_gorbe_bernstein_polinomokkal.m`):
+
+```matlab
+syms t
+px = [2, 4, 9, 8, 5];  py = [2, 5, 4, 1, 0];
+n = length(px) - 1;
+cx(t) = 0*t;  cy(t) = 0*t;
+for i = 0:n
+    cx(t) = cx(t) + nchoosek(n, i) * t^i * (1-t)^(n-i) * px(i+1);
+    cy(t) = cy(t) + nchoosek(n, i) * t^i * (1-t)^(n-i) * py(i+1);
+end
+plot(px, py, '.--'); hold on; axis equal
+fplot(cx, cy, [0 1], 'r', 'LineWidth', 2)
+```
+
+<Figyelem cim="indexelés">
+A MATLAB 1-től indexel, a képlet 0-tól: a $P_i$ pont a `px(i+1)`. És `nchoosek(n, i)` a binomiális együttható.
+</Figyelem>
+
+## Tulajdonságok
+
+- $\mathbf{b}(0) = P_0$ és $\mathbf{b}(1) = P_n$: a görbe az első pontból indul, az utolsóba érkezik.
+- A görbe a kontrollpontok **konvex burkában** marad (mert a Bernstein-polinomok nemnegatívak, és összegük 1).
+- **Érintővektorok a végpontokban:**
+
+$$
+\mathbf{b}'(0) = n\,(P_1 - P_0), \qquad \mathbf{b}'(1) = n\,(P_n - P_{n-1})
+$$
+
+Tehát a görbe a kontrollpoligon első oldalának irányában indul, és az utolsó oldal irányában érkezik. A szorzó a **fokszám** (pontok száma mínusz egy).
+
+<Pelda cim="a laborfájl ellenőrzése">
+A `bezier_gorbe_bernstein_polinomokkal.m` kétféleképpen rajzolja az érintőt: a derivált kiszámolásával (kék) és a képlettel (zöld). A két nyíl egybeesik:
+
+```matlab
+dcx(t) = diff(cx(t));  dcy(t) = diff(cy(t));
+quiver(cx(0), cy(0), dcx(0), dcy(0), 0, 'b')                          % deriváltból
+quiver(px(1), py(1), n*(px(2)-px(1)), n*(py(2)-py(1)), 0, 'g', 'LineWidth', 4)   % n(P1 − P0)
+```
+</Pelda>
+
+### A de Casteljau-szerkesztés
+
+A görbe pontja $t$-nél szerkesztéssel is megkapható: osszuk fel a kontrollpoligon minden oldalát $t : (1 - t)$ arányban, az osztópontokat kössük össze, és ismételjük, amíg egyetlen pont marad. Ez a $\mathbf{b}(t)$. A fenti eszközben a lila vonalak épp ezt mutatják (húzd a $t$ csúszkát).
+
+## A gyakorlófeladatok
+
+<Feladat cim="10. Bézier-görbe öt kontrollponttal">
+Állítsd elő a $(10, 20)$, $(20, 40)$, $(40, 40)$, $(50, 20)$, $(20, 10)$ kontrollpontú Bézier-görbét! Jelenítsd meg a kezdő- és végpontbeli érintővektort!
+
+<Megoldas>
+$n = 4$. Kifejtve:
+
+$$
+\begin{aligned}
+x(t) &= -10t^4 - 80t^3 + 60t^2 + 40t + 10 \\
+y(t) &= 30t^4 - 120t^2 + 80t + 20
+\end{aligned}
+$$
+
+Érintők: $\mathbf{b}'(0) = 4\,(P_1 - P_0) = 4\,(10, 20) = (40, 80)$ a $(10, 20)$ pontból; $\mathbf{b}'(1) = 4\,(P_4 - P_3) = 4\,(-30, -10) = (-120, -40)$ a $(20, 10)$ pontból.
+
+```matlab
+quiver(10, 20, 40, 80, 0, 'b')
+quiver(20, 10, -120, -40, 0, 'b')
+```
+
+Figyeld meg: ugyanezek a pontok az 5. feladatban egy Hermite-ívet adtak, amely **átment** mindegyiken; a Bézier-görbe csak az elsőn és az utolsón megy át.
+</Megoldas>
+</Feladat>
+
+<BezierGorbe pontok={[[10, 20], [20, 40], [40, 40], [50, 20], [20, 10]]} nezet={[0, 60, 0, 45]} />
+
+## Hermite-ív csatlakoztatása Bézier-görbéhez
+
+A [$C^1$ csatlakozás](/szmv/hermite-ivek#csatlakoztatas) itt is ugyanaz: a Hermite-ív **kezdőpontja** a Bézier-görbe végpontja ($P_n$), **kezdő érintővektora** a Bézier-görbe végpontbeli érintője, $n\,(P_n - P_{n-1})$.
+
+<Pelda cim="hermite_iv_bezier_gorbe_csatlakozas.m">
+Bézier: $(2, 2), (4, 5), (9, 4), (8, 1), (5, 0)$. A Hermite-ív $(5, 0)$-ból indul a Bézier végérintőjével, és $(0, 2)$-be érkezik $(0, 5)$ érintővel, $t \in [0, 1]$:
+
+```matlab
+px = [5, 0];  py = [0, 2];
+vx = [dcx(1), 0];  vy = [dcy(1), 5];    % a kezdő érintő a Bézier-görbéből
+% … utána ugyanaz a syms/solve, mint a Hermite-ívnél
+```
+
+Ha a végpont a Bézier **kezdőpontja**, és a végérintő a Bézier **kezdő** érintője (`hermite_bezier_csatlakozas_zart_gorbe.m`: `px = [5, 2]`, `vx = [dcx(1), dcx(0)]`), **zárt**, mindkét csatlakozásnál $C^1$-folytonos görbét kapunk.
+</Pelda>
+
+<BezierGorbe csatlakozas decasteljau={false} />
+
+<Feladat cim="11. C¹ csatlakozás 3 ponttal és 1 érintővel">
+Csatlakoztass a 10. feladat görbéjéhez $C^1$-folytonosan egy 3 ponttal és 1 érintővektorral megadott Hermite-ívet!
+
+<Megoldas>
+A feltételek közül kettő kötött: a kezdőpont $(20, 10)$ (a Bézier végpontja) a $t = 0$-nál, és ott az érintővektor $(-120, -40)$ (a Bézier végérintője). A másik két pont szabadon választható. Például ha a görbe $t = 1$-nél a $(0, 0)$ ponton, $t = 2$-nél pedig a $(10, 20) = P_0$ ponton menjen át (így visszaér a Bézier elejére):
+
+| | $x$ | $y$ |
+|---|---|---|
+| $t = 0$: pont | $20$ | $10$ |
+| $t = 0$: érintő | $-120$ | $-40$ |
+| $t = 1$: pont | $0$ | $0$ |
+| $t = 2$: pont | $10$ | $20$ |
+
+$$
+x(t) = -\tfrac{85}{2}t^3 + \tfrac{285}{2}t^2 - 120t + 20, \qquad y(t) = -\tfrac{15}{2}t^3 + \tfrac{75}{2}t^2 - 40t + 10
+$$
+
+Ellenőrzés: $x(2) = -340 + 570 - 240 + 20 = 10$, $y(2) = -60 + 150 - 80 + 10 = 20$ ✓. (A $(10, 20)$-nál ez csak $C^0$ csatlakozás, mert ott nem írtunk elő érintőt.)
+
+A MATLAB-kód a Hermite-ív kódja négy egyenlettel: három pont-egyenlet (`x(0) == 20`, `x(1) == 0`, `x(2) == 10`) és egy derivált-egyenlet (`xd(0) == dcx(1)`).
+</Megoldas>
+</Feladat>
+
+<Osszefoglalo>
+- Bézier-görbe: $\sum \binom{n}{i} t^i (1-t)^{n-i} P_i$, $t \in [0, 1]$; MATLAB-ban ciklus `nchoosek`-kel, `fplot(cx, cy, [0 1])`.
+- Csak $P_0$-n és $P_n$-en megy át; a konvex burokban marad.
+- Végpontbeli érintők: $n\,(P_1 - P_0)$ és $n\,(P_n - P_{n-1})$, ahol $n$ a fokszám.
+- $C^1$ csatlakozás: a következő ív kezdőpontja $P_n$, kezdő érintője $n\,(P_n - P_{n-1})$.
+</Osszefoglalo>

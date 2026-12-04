@@ -1,0 +1,234 @@
+---
+cim: Elsőrendű rezolúció
+osszefoglalo: "Az elsőrendű rezolvens négy lépése (átnevezés, kiválasztás, egyesítés, végrehajtás), miért kell és miért szabad átnevezni, egy teljes levezetés, következmény igazolása Skolem-alakon át, és a gyakorlat feladatai megoldással."
+kulcsszavak: [elsőrendű rezolúció, elsőrendű rezolvens, átnevezés, változók szeparálása, kiválasztás, egyesítés, legáltalánosabb egyesítő, mgu, Res*, helyesség, teljesség, Skolem-alak, következmény igazolása, cáfolat]
+forras: eloadas09-2026.pdf 47–76. dia · gyak09-10-2026.pdf 14–37. dia
+---
+
+<LogikaTerkep />
+
+Az elsőrendű rezolúció a klózhalmaz klózait **közvetlenül** használja, alappéldányok nélkül. Két literál akkor rezolválható, ha egy helyettesítéssel komplemens párrá tehetők, és ezt a helyettesítést az [egyesítési algoritmus](/logika/egyesites#az-egyesitesi-algoritmus) adja meg.
+
+## Az elsőrendű rezolvens
+
+<Definicio>
+A $C_1$ és $C_2$ klóz egy **elsőrendű rezolvense**:
+1. **Átnevezés:** nevezd át a változókat (az $s_1$, $s_2$ helyettesítéssel), hogy $C_1 s_1$-nek és $C_2 s_2$-nek ne legyen közös változója.
+2. **Kiválasztás:** válassz $C_1 s_1$-ből $\ell_1, \dots, \ell_m$, $C_2 s_2$-ből $\ell'_1, \dots, \ell'_n$ literálokat (mindkettőből legalább egyet).
+3. **Egyesítés:** futtasd az egyesítési algoritmust a $\{\ell_1, \dots, \ell_m, \overline{\ell'_1}, \dots, \overline{\ell'_n}\}$ halmazon (a második klózból jövők **komplementerével**!).
+4. **Végrehajtás:** ha az mgu $s$, a rezolvens
+$$
+R = \big((C_1 s_1 - \{\ell_1, \dots, \ell_m\}) \cup (C_2 s_2 - \{\ell'_1, \dots, \ell'_n\})\big) \cdot s
+$$
+</Definicio>
+
+<Pelda cim="az előadásról">
+$C_1 = \{p(f(x)), \neg q(z), p(z)\}$, $C_2 = \{\neg p(x), r(g(x), a)\}$.
+
+1. Átnevezés: $C_2$-ben $x \to y$: $\{\neg p(y), r(g(y), a)\}$.
+2. Kiválasztás: $C_1$-ből $p(f(x))$ és $p(z)$, $C_2$-ből $\neg p(y)$.
+3. Egyesítés: $\{p(f(x)), p(z), p(y)\}$ mgu-ja $[z/f(x)][y/f(x)]$.
+4. A maradék $\{\neg q(z), r(g(y), a)\}$-ra alkalmazva: $\{\neg q(f(x)), r(g(f(x)), a)\}$.
+</Pelda>
+
+Egy klózból **több** literált is kiválaszthatunk, ha azok egyesíthetők: ez helyettesíti a külön „összevonás” (faktorizálás) lépést, és néha nélküle nem jön ki $\square$ (lásd lent a 2. feladatot).
+
+### Miért szabad és miért kell átnevezni?
+
+**Szabad**, mert minden klóz külön kvantált: $\forall x \forall z[(\dots) \wedge (\dots)] \Leftrightarrow \forall x \forall z(\dots) \wedge \forall x(\dots)$, mert a $\forall$ szétosztható a $\wedge$-n, és egy kötött változó szabályosan átnevezhető. A két klóz $x$-e tehát **nem ugyanaz** az $x$.
+
+**Kell**, mert különben elveszhet egy rezolvens: $p(f(x)) \in C_1$ és $\neg p(x) \in C_2$ átnevezés nélkül nem egyesíthető ($x$ helyére nem írhatunk $f(x)$-et). Átnevezve ($\neg p(y)$) az $[y/f(x)]$ helyettesítéssel már komplemens pár.
+
+<Tetel cim="helyesség és teljesség">
+Elsőrendű klózok $\Sigma$ halmaza pontosan akkor kielégíthetetlen, ha $\square \in \mathrm{Res}^*(\Sigma)$, azaz $\Sigma$-ból rezolúcióval levezethető az üres klóz.
+</Tetel>
+
+## Egy teljes levezetés
+
+<Pelda cim="az előadásról">
+Klózok (az 1. és a 6. változóit már átnevezték, hogy ne legyen közös változó):
+
+1. $\{\neg p(v), q(v), r(v, f(v))\}$
+2. $\{\neg p(x), q(x), s(f(x))\}$
+3. $\{p(a)\}$
+4. $\{t(a)\}$
+5. $\{\neg r(a, z), t(z)\}$
+6. $\{\neg t(w), \neg q(w)\}$
+7. $\{\neg t(y), \neg s(y)\}$
+
+| | klóz | honnan | mgu |
+|---|---|---|---|
+| 8. | $\{q(a), r(a, f(a))\}$ | Res(1, 3) | $[v/a]$ |
+| 9. | $\{\neg q(a)\}$ | Res(4, 6) | $[w/a]$ |
+| 10. | $\{r(a, f(a))\}$ | Res(8, 9) | $[\,]$ |
+| 11. | $\{\neg p(x), q(x), \neg t(f(x))\}$ | Res(2, 7) | $[y/f(x)]$ |
+| 12. | $\{q(a), \neg t(f(a))\}$ | Res(3, 11) | $[x/a]$ |
+| 13. | $\{\neg t(f(a))\}$ | Res(9, 12) | $[\,]$ |
+| 14. | $\{\neg r(a, f(a))\}$ | Res(5, 13) | $[z/f(a)]$ |
+| 15. | $\square$ | Res(10, 14) | $[\,]$ |
+</Pelda>
+
+<RezolucioMuhely
+  klozok={["¬p(v), q(v), r(v, f(v))", "¬p(x), q(x), s(f(x))", "p(a)", "t(a)", "¬r(a, z), t(z)", "¬t(w), ¬q(w)", "¬t(y), ¬s(y)"]}
+  megoldas={[[1, [0], 3, [0]], [4, [0], 6, [0]], [8, [0], 9, [0]], [2, [2], 7, [1]], [3, [0], 11, [0]], [9, [0], 12, [0]], [5, [1], 13, [0]], [10, [0], 14, [0]]]}>
+Csináld végig te! Válassz egy-egy literált két klózból: a widget átnevez, egyesít, és kiírja az mgu-t.
+</RezolucioMuhely>
+
+## Következmény igazolása
+
+A teljes recept: a premisszák és a **tagadott** konklúzió mindegyikét prenex alakra, Skolem-alakra, a magot KNF-re hozzuk, felírjuk a klózokat, és rezolválunk.
+
+<Pelda cim="az előadásról">
+$$
+\forall x\big(\exists y(S(x, y) \wedge M(y)) \supset \exists y(I(y) \wedge E(x, y))\big) \models \forall x \neg I(x) \supset \forall x \forall y(S(x, y) \supset \neg M(y))
+$$
+
+**Premissza:** az utótag $y$-ját $z$-re nevezzük; az utótagból $\exists z$, az előtagból $\exists y \to \forall y$:
+$\forall x \exists z \forall y\big((S(x, y) \wedge M(y)) \supset (I(z) \wedge E(x, z))\big)$. Skolem $z \to f(x)$, KNF:
+
+$$
+\{\neg S(x, y), \neg M(y), I(f(x))\},\quad \{\neg S(x, y), \neg M(y), E(x, f(x))\}
+$$
+
+**Tagadott konklúzió:** $\neg(\neg\forall x \neg I(x) \vee \forall z \forall y(\neg S(z, y) \vee \neg M(y))) \Leftrightarrow \forall x \neg I(x) \wedge \exists z \exists y(S(z, y) \wedge M(y))$. Skolem $z \to a$, $y \to b$:
+
+$$
+\{\neg I(w)\},\quad \{S(a, b)\},\quad \{M(b)\}
+$$
+
+Levezetés (a 2. klóz nem is kell):
+
+6. $\{\neg S(x, y), \neg M(y)\}$ — Res(1, 3), mgu $[w/f(x)]$
+7. $\{\neg M(b)\}$ — Res(4, 6), mgu $[x/a][y/b]$
+8. $\square$ — Res(5, 7)
+
+A következmény **fennáll**.
+</Pelda>
+
+## Feladatok a gyakorlatról
+
+<Feladat cim="12.P.1">
+Rezolválhatók-e, és mi a rezolvens?
+
+(a) $\neg P(x) \vee Q(x, b)$ és $P(a) \vee Q(a, b)$
+(b) $\neg P(x) \vee \neg Q(x, x)$ és $Q(f(a), a)$
+(c) $P(x) \vee R(x)$ és $\neg P(f(y)) \vee Q(y, a)$
+(d) $\neg P(x) \vee \neg P(f(a))$ és $P(f(y))$
+(e) $P(x) \vee P(f(y)) \vee R(g(y))$ és $\neg P(f(g(a))) \vee Q(b)$
+
+<Megoldas>
+- (a) $\neg P(x)$ és $P(a)$, mgu $[x/a]$: $\{Q(a, b)\}$ (a két $Q(a, b)$ egybeesik).
+- (b) **Nem.** Az egyetlen esély $\neg Q(x, x)$ és $Q(f(a), a)$: $[x/f(a)]$ után $f(a)$ és $a$ ütközik.
+- (c) mgu $[x/f(y)]$: $\{R(f(y)), Q(y, a)\}$.
+- (d) Három rezolvens van: csak $\neg P(x)$-et választva $[x/f(y)]$, és $\{\neg P(f(a))\}$; csak $\neg P(f(a))$-t választva $[y/a]$, és $\{\neg P(x)\}$; **mindkettőt** választva $[x/f(a)][y/a]$, és $\square$.
+- (e) Mindkét $P$-t választva mgu $[x/f(y)][y/g(a)]$: $\{R(g(g(a))), Q(b)\}$. Egyenként: $P(x)$-szel $[x/f(g(a))]$, és $\{P(f(y)), R(g(y)), Q(b)\}$; $P(f(y))$-nal $[y/g(a)]$, és $\{P(x), R(g(g(a))), Q(b)\}$.
+</Megoldas>
+</Feladat>
+
+<Feladat cim="1. Feladat">
+Kielégíthetetlen-e $F = \forall x \forall y\big(p(x) \wedge (p(f(y)) \supset r(y)) \wedge \neg r(g(x, y))\big)$?
+
+<Megoldas>
+Már Skolem-alak, a mag KNF-re: 1. $\{p(x)\}$, 2. $\{\neg p(f(y)), r(y)\}$, 3. $\{\neg r(g(x, y))\}$.
+
+4. $\{r(y)\}$ — Res(1, 2), mgu $[x/f(y)]$
+5. $\square$ — Res(4, 3): a 3. klóz $y$-ját $z$-re nevezzük ($\neg r(g(x, z))$), mgu $[y/g(x, z)]$
+
+**Kielégíthetetlen.**
+</Megoldas>
+</Feladat>
+
+<RezolucioMuhely klozok={["p(x)", "¬p(f(y)), r(y)", "¬r(g(x, y))"]} megoldas={[[1, [0], 2, [0]], [4, [0], 3, [0]]]}>
+1. Feladat
+</RezolucioMuhely>
+
+<Feladat cim="2. Feladat">
+Kielégíthetetlen-e $F = \forall z \forall x\big((\neg p(z, a) \vee \neg p(z, x) \vee \neg p(x, z)) \wedge (p(z, f(z)) \vee p(z, a)) \wedge (p(f(z), z) \vee p(z, a))\big)$?
+
+<Megoldas>
+1. $\{\neg p(z, a), \neg p(z, x), \neg p(x, z)\}$, 2. $\{p(z, f(z)), p(z, a)\}$, 3. $\{p(f(z), z), p(z, a)\}$
+
+Itt kell a több literálos kiválasztás.
+
+4. Res(1, 3): az 1.-ből $\neg p(z, a)$ és $\neg p(z, x)$, a 3.-ból (átnevezve $\{p(f(y), y), p(y, a)\}$) a $p(f(y), y)$. A $\{\neg p(z, a), \neg p(z, x), \neg p(f(y), y)\}$ halmaz (a 3.-ból jövő literál komplementerével) mgu-ja $[x/a][z/f(y)][y/a]$. A maradék: $\{\neg p(a, f(a)), p(a, a)\}$.
+5. Res(2, 4): $p(z, f(z))$ és $\neg p(a, f(a))$, mgu $[z/a]$: $\{p(a, a)\}$ (a két $p(a, a)$ egybeesik).
+6. Res(1, 5): az 1.-ből **mindhárom** literál, mgu $[x/a][z/a]$: $\square$.
+
+**Kielégíthetetlen.** Szemléletesen: az 1. klóz $z = x = a$-val $\neg p(a, a)$-t mondja; a 2. és 3. ekkor $p(a, f(a))$-t és $p(f(a), a)$-t kényszeríti ki, az 1. pedig $z = a, x = f(a)$-val ezeket együtt tiltja.
+</Megoldas>
+</Feladat>
+
+<RezolucioMuhely klozok={["¬p(z, a), ¬p(z, x), ¬p(x, z)", "p(z, f(z)), p(z, a)", "p(f(z), z), p(z, a)"]} megoldas={[[1, [0, 1], 3, [0]], [2, [0], 4, [0]], [1, [0, 1, 2], 5, [0]]]}>
+2. Feladat. Egy klózban több literált is kijelölhetsz.
+</RezolucioMuhely>
+
+<Feladat cim="12.P.5">
+Igazold elsőrendű rezolúcióval, hogy logikai törvény: $\exists x \exists y \forall z\,(R(x, y) \supset R(y, z) \wedge R(z, z))$.
+
+<Megoldas>
+A **tagadást** skolemizáljuk: $\forall x \forall y \exists z\,\neg(R(x, y) \supset R(y, z) \wedge R(z, z)) \Leftrightarrow \forall x \forall y \exists z\,(R(x, y) \wedge (\neg R(y, z) \vee \neg R(z, z)))$, Skolem $z \to f(x, y)$:
+
+1. $\{R(x, y)\}$, 2. $\{\neg R(y, f(x, y)), \neg R(f(x, y), f(x, y))\}$
+
+3. $\{\neg R(f(u, z), f(u, z))\}$ — Res(1, 2): a 2. klóz átnevezve $\{\neg R(z, f(u, z)), \neg R(f(u, z), f(u, z))\}$, az első literálra mgu $[x/z][y/f(u, z)]$
+4. $\square$ — Res(1, 3), mgu $[x/f(u, z)][y/f(u, z)]$
+
+A tagadás kielégíthetetlen, tehát a formula **logikai törvény**. (A 2. klóz két literálja nem egyesíthető egymással, ezért kell két lépés.)
+</Megoldas>
+</Feladat>
+
+<Feladat cim="12.P.7">
+Bizonyítsd rezolúcióval! *Mindenki, aki tud olvasni, írástudó. A delfinek nem írástudók. Vannak intelligens delfinek. Tehát vannak olyan intelligens lények, akik nem tudnak olvasni.*
+
+<Megoldas>
+$T(x)$: tud olvasni, $Í(x)$: írástudó, $D(x)$: delfin, $I(x)$: intelligens.
+
+Premisszák: $\forall x(T(x) \supset Í(x))$, $\forall x(D(x) \supset \neg Í(x))$, $\exists x(D(x) \wedge I(x))$. Konklúzió: $\exists x(I(x) \wedge \neg T(x))$, tagadva $\forall x(\neg I(x) \vee T(x))$. A $\exists$ Skolem-konstansa $a$:
+
+1. $\{\neg T(x), Í(x)\}$, 2. $\{\neg D(x), \neg Í(x)\}$, 3. $\{D(a)\}$, 4. $\{I(a)\}$, 5. $\{\neg I(x), T(x)\}$ (tagadott konklúzió)
+
+A tagadott konklúzióból indulva (támogató halmaz):
+
+6. $\{T(a)\}$ — Res(5, 4), mgu $[x/a]$
+7. $\{Í(a)\}$ — Res(6, 1), mgu $[x/a]$
+8. $\{\neg D(a)\}$ — Res(7, 2), mgu $[x/a]$
+9. $\square$ — Res(8, 3)
+</Megoldas>
+</Feladat>
+
+<RezolucioMuhely klozok={["¬T(x), Í(x)", "¬D(x), ¬Í(x)", "D(a)", "I(a)", "¬I(x), T(x)"]} cimkek={["premissza", "premissza", "premissza (Skolem)", "premissza (Skolem)", "¬ konklúzió"]} megoldas={[[5, [0], 4, [0]], [6, [0], 1, [0]], [7, [0], 2, [1]], [8, [0], 3, [0]]]}>
+12.P.7
+</RezolucioMuhely>
+
+<Feladat cim="7.P.17 (a) és (j)">
+(a) *Lacinak nincs autója. Éva csak azokat a fiúkat szereti, akiknek van autójuk. Tehát Éva nem szereti Lacit.*
+
+(j) *András mindenkinél magasabb, aki fiatalabb nála. Béla nem fiatalabb, mint azok, akik magasabbak nála. Tehát Béla nem fiatalabb, mint András.*
+
+<Megoldas>
+(a) $A(x)$: $x$-nek van autója, $F(x)$: $x$ fiú, $Sz(x, y)$: $x$ szereti $y$-t; $l$: Laci, $e$: Éva. Premisszák: $\neg A(l)$, $\forall x(F(x) \wedge Sz(e, x) \supset A(x))$; a tagadott konklúzió $Sz(e, l)$. Klózok: $\{\neg A(l)\}$, $\{\neg F(x), \neg Sz(e, x), A(x)\}$, $\{Sz(e, l)\}$.
+
+Ebből $\square$ **nem** vezethető le: ha Laci nem fiú, Éva szeretheti. Hiányzik egy **elhallgatott premissza**: *Laci fiú*, $\{F(l)\}$. Ezzel:
+
+5. $\{\neg F(l), A(l)\}$ — Res(2, 3), mgu $[x/l]$
+6. $\{\neg F(l)\}$ — Res(5, 1)
+7. $\square$ — Res(6, 4)
+
+(j) $F(x, y)$: $x$ fiatalabb $y$-nál, $M(x, y)$: $x$ magasabb $y$-nál; $a$: András, $b$: Béla. Premisszák: $\forall x(F(x, a) \supset M(a, x))$, $\forall x(M(x, b) \supset \neg F(b, x))$; a tagadott konklúzió $F(b, a)$.
+
+1. $\{\neg F(x, a), M(a, x)\}$, 2. $\{\neg M(x, b), \neg F(b, x)\}$, 3. $\{F(b, a)\}$
+
+4. $\{M(a, b)\}$ — Res(1, 3), mgu $[x/b]$
+5. $\{\neg F(b, a)\}$ — Res(4, 2), mgu $[x/a]$
+6. $\square$ — Res(5, 3)
+
+**Helyes.**
+</Megoldas>
+</Feladat>
+
+<Osszefoglalo>
+- Elsőrendű rezolvens: (1) átnevezés, hogy ne legyen közös változó; (2) literálok kiválasztása mindkét klózból; (3) egyesítés (a második klóz literáljainak komplementerével); (4) az mgu alkalmazása a maradékra.
+- Egy klózból több literált is választhatsz, ha egyesíthetők; néha ez kell a $\square$-hez.
+- $\Sigma$ kielégíthetetlen $\Leftrightarrow$ $\square \in \mathrm{Res}^*(\Sigma)$.
+- Következmény: premisszák és **tagadott** konklúzió → prenex → Skolem → KNF → klózok → rezolúció. Minden lépésnél írd ki: Res($i$, $j$) és az mgu.
+</Osszefoglalo>

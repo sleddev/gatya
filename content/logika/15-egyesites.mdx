@@ -1,0 +1,160 @@
+---
+cim: Helyettesítés és egyesítés
+osszefoglalo: "Alaprezolúció alappéldányokkal, a helyettesítések sorozata, egyesítő és legáltalánosabb egyesítő, mikor nem egyesíthető egy klóz (függvényjel-ütközés, előfordulás-ellenőrzés), és az egyesítési algoritmus lépésenként."
+kulcsszavak: [alaprezolúció, ground rezolúció, alapterm, alappéldány, helyettesítés, egyesítés, unifikáció, egyesítő, legáltalánosabb egyesítő, mgu, egyesítési algoritmus, előfordulás-ellenőrzés, occurs check, függvényjel-ütközés]
+forras: eloadas09-2026.pdf 26–47. dia · gyak09-10-2026.pdf 2–13., 36. dia
+---
+
+<LogikaTerkep />
+
+Változókat tartalmazó klózokat nem lehet „betű szerint” rezolválni: a $\{p(x)\}$ és a $\{\neg p(f(a))\}$ nem komplemens pár, pedig nyilván ellentmondanak egymásnak, hiszen az $x$ bármi lehet, $f(a)$ is. Két út van: helyettesítsünk konkrét termeket (alaprezolúció), vagy keressük meg a legjobb helyettesítést (egyesítés).
+
+## Alaprezolúció
+
+A klózhalmazban minden változó univerzálisan kvantált, ezért a változók helyére **bármilyen alaptermet** (változómentes termet: $a$, $f(a)$, $g(b, a)$, …) írhatunk. Az így kapott **alappéldányok** már ítéletlogikai módon rezolválhatók.
+
+<Pelda cim="az előadásról: ∀x(p(x) ∧ ¬p(f(x)))">
+Klózok: $A = \{p(x)\}$, $B = \{\neg p(f(x))\}$. Alaptermek: $c, f(c), f(f(c)), \dots$
+
+1. $\{p(f(c))\}$ — $A[x/f(c)]$
+2. $\{\neg p(f(c))\}$ — $B[x/c]$
+3. $\square$ — Res(1, 2)
+
+Figyeld meg: ugyanaz az $x$ a két klózban **más-más** termre cserélhető, mert minden klóz külön kvantált.
+</Pelda>
+
+<Pelda cim="az előadásról: három klóz">
+$A = \{\neg p(x), \neg p(f(a)), q(y)\}$, $B = \{p(y)\}$, $C = \{\neg p(g(b, x)), \neg q(b)\}$.
+
+1. $\{\neg p(f(a)), q(b)\}$ — $A[x/f(a), y/b]$ (a két $\neg p$ literál egybeesik)
+2. $\{\neg p(g(b, a)), \neg q(b)\}$ — $C[x/a]$
+3. $\{\neg p(f(a)), \neg p(g(b, a))\}$ — Res(1, 2)
+4. $\{p(f(a))\}$ — $B[y/f(a)]$
+5. $\{\neg p(g(b, a))\}$ — Res(3, 4)
+6. $\{p(g(b, a))\}$ — $B[y/g(b, a)]$
+7. $\square$ — Res(5, 6)
+</Pelda>
+
+Az **alaprezolúciós algoritmus** a klózok alappéldányait sorban generálja, és rezolvál velük. Ha a halmaz kielégíthetetlen, véges sok lépésben eljut $\square$-ig; ha kielégíthető, megállhat, de végtelen ciklusba is eshet, mert általában végtelen sok alappéldány van. A gond: **ki kell találni**, mit helyettesítsünk. Az egyesítés ezt kiszámolja.
+
+## Helyettesítés
+
+<Definicio>
+Az $[x_1/t_1][x_2/t_2]\dots[x_n/t_n]$ **helyettesítés** azt jelenti: először $x_1$ helyére $t_1$-et írunk, az eredményben $x_2$ helyére $t_2$-t, és így tovább, **balról jobbra**. Jele általában $s$; az üres helyettesítés $[\,]$ (nem összekeverendő az üres klózzal, $\square$-gyel).
+</Definicio>
+
+## Egyesítő
+
+<Definicio>
+Az $s$ helyettesítés a $C$ klóz (literálhalmaz) **egyesítője**, ha $C \cdot s$ egyelemű, azaz $s$ után minden literál ugyanaz.
+</Definicio>
+
+<Pelda cim="az előadásról">
+$C = \{p(g(x), y),\ p(y, g(a))\}$ egyesítője $s = [x/a][y/g(a)]$: mindkét literálból $p(g(a), g(a))$ lesz.
+</Pelda>
+
+Egy klóznak sok egyesítője lehet. A $\{p(x, f(y)),\ p(g(y), z)\}$-nek egyesítője az $s = [x/g(a)][y/a][z/f(a)]$ is (képe $p(g(a), f(a))$) és az $s_0 = [x/g(y)][z/f(y)]$ is (képe $p(g(y), f(y))$). Az $s_0$ a „jobb”: $s_0 \cdot [y/a] = s$, vagyis $s$ az $s_0$-ból egy további helyettesítéssel megkapható, fordítva nem.
+
+<Definicio cim="legáltalánosabb egyesítő">
+$s$ **általánosabb** $s'$-nél, ha van olyan $s''$, hogy $s \cdot s'' = s'$. A **legáltalánosabb egyesítő** (angolul *most general unifier*, mgu) mindegyik egyesítőnél általánosabb: csak annyit köt le, amennyit muszáj.
+</Definicio>
+
+## Mikor nem egyesíthető?
+
+- **Függvényjel-ütközés:** $\{p(f(x), y),\ p(g(x), y)\}$. Bármit írunk a változók helyére, az első argumentum egyszer $f$-fel, egyszer $g$-vel kezdődik. (Két különböző konstans, például $a$ és $b$ is ilyen.)
+- **Előfordulás-ellenőrzés** (*occurs check*): $\{p(x),\ p(f(x))\}$. Ha $x$ helyére $t$-t írunk, $p(t)$ és $p(f(t))$ lesz, és $t \neq f(t)$ soha. Változót nem helyettesíthetünk olyan termmel, amelyben ő maga szerepel.
+
+## Az egyesítési algoritmus
+
+<Lepesek>
+<Lepes>
+$s := [\,]$.
+</Lepes>
+<Lepes>
+Ha $C$ egyelemű, kész: $s$ a legáltalánosabb egyesítő.
+</Lepes>
+<Lepes>
+Vegyél két különböző literált, és keresd meg az **első pozíciót** (balról olvasva), ahol eltérnek.
+</Lepes>
+<Lepes>
+Ha ott az egyikben egy $x$ változó áll, a másikban egy $t$ term, **amelyben nincs $x$**: $C := C \cdot [x/t]$, $s := s \cdot [x/t]$, és vissza a 2. lépésre.
+</Lepes>
+<Lepes>
+Különben (két különböző függvényjel vagy konstans, vagy $x$ szerepel $t$-ben): $C$ **nem egyesíthető**.
+</Lepes>
+</Lepesek>
+
+<Pelda cim="2.72. Példa (az előadásról és a gyakorlatról)">
+$L = \{\neg p(f(z, g(a, y)), h(z)),\ \neg p(f(f(u, v), w), h(f(a, b)))\}$
+
+| első eltérés | lépés | $s$ |
+|---|---|---|
+| $z$ és $f(u, v)$ | $[z/f(u, v)]$ | $[z/f(u, v)]$ |
+| $g(a, y)$ és $w$ | $[w/g(a, y)]$ | $[z/f(u, v)][w/g(a, y)]$ |
+| $u$ és $a$ (a $h(f(u, v))$-ben) | $[u/a]$ | $\dots[u/a]$ |
+| $v$ és $b$ | $[v/b]$ | $[z/f(u, v)][w/g(a, y)][u/a][v/b]$ |
+
+Most mindkét literál $\neg p(f(f(a, b), g(a, y)), h(f(a, b)))$. (A gyakorlati jegyzetben két helyen elírás van: $g(a, b)$ áll $g(a, y)$ helyett.)
+</Pelda>
+
+<Egyesito literalok={["¬p(f(z, g(a, y)), h(z))", "¬p(f(f(u, v), w), h(f(a, b)))"]}>
+Csináld végig te: minden lépésnél válaszd ki, mi történik az első eltérésnél.
+</Egyesito>
+
+<Figyelem cim="a helyettesítést mindenhol elvégezzük">
+Ha $[z/f(u, v)]$ jön, a $z$ **minden** előfordulását cseréld le, a későbbi argumentumokban is (itt a $h(z)$-ben is). A következő eltérést már az új literálokon keresd.
+</Figyelem>
+
+## Feladatok a gyakorlatról
+
+<Feladat cim="1–4. egyesítsük">
+1. $\{p(x, f(x)),\ p(a, z)\}$
+2. $\{p(x, f(x), z),\ p(y, z, c)\}$
+3. $\{p(x, f(y), z),\ p(g(y, c), f(x), c)\}$
+4. $\{p(x, f(x, y), z),\ p(g(y), f(z, c), c)\}$
+
+<Megoldas>
+1. $x$ és $a$: $[x/a]$; utána $f(a)$ és $z$: $[z/f(a)]$. **mgu** $= [x/a][z/f(a)]$, a közös alak $p(a, f(a))$.
+2. $x$ és $y$: $[x/y]$; $f(y)$ és $z$: $[z/f(y)]$; most a harmadik helyen $f(y)$ és $c$: **függvényjel-ütközés**, nem egyesíthető.
+3. $x$ és $g(y, c)$: $[x/g(y, c)]$; a második helyen most $f(y)$ és $f(g(y, c))$, az eltérés $y$ és $g(y, c)$: az $y$ szerepel a termben, **előfordulás-ellenőrzés** miatt nem egyesíthető.
+4. $[x/g(y)]$; utána $f(g(y), y)$ és $f(z, c)$-ben $g(y)$ és $z$: $[z/g(y)]$; majd $y$ és $c$: $[y/c]$; végül a harmadik helyen $g(c)$ és $c$: **ütközés**, nem egyesíthető.
+</Megoldas>
+</Feladat>
+
+<Egyesito literalok={["p(x, f(x))", "p(a, z)"]}>
+1. feladat
+</Egyesito>
+
+<Egyesito literalok={["p(x, f(y), z)", "p(g(y, c), f(x), c)"]}>
+3. feladat
+</Egyesito>
+
+<Feladat cim="11.4">
+Egyesítsd a literálpárokat!
+1. $p(a, x, f(g(y)))$ és $p(y, f(z), f(z))$
+2. $p(x, g(f(a)), f(x))$ és $p(f(a), y, y)$
+3. $p(x, g(f(a)), f(x))$ és $p(f(y), z, y)$
+4. $p(a, x, f(g(y)))$ és $p(z, h(z, u), f(u))$
+
+<Megoldas>
+1. $[y/a]$, $[x/f(z)]$, majd $g(a)$ és $z$: $[z/g(a)]$. **mgu** $= [y/a][x/f(z)][z/g(a)]$, közös alak $p(a, f(g(a)), f(g(a)))$.
+2. $[x/f(a)]$; utána a második helyen $g(f(a))$ és $y$: $[y/g(f(a))]$; a harmadik helyen $f(f(a))$ és $g(f(a))$: **ütközés**, nem egyesíthető.
+3. $[x/f(y)]$; $[z/g(f(a))]$; a harmadik helyen $f(f(y))$ és $y$: $y$ szerepel benne, **előfordulás-ellenőrzés**, nem egyesíthető.
+4. $[z/a]$, $[x/h(a, u)]$, majd $g(y)$ és $u$: $[u/g(y)]$. **mgu** $= [z/a][x/h(a, u)][u/g(y)]$, közös alak $p(a, h(a, g(y)), f(g(y)))$.
+</Megoldas>
+</Feladat>
+
+<Egyesito literalok={["p(a, x, f(g(y)))", "p(y, f(z), f(z))"]}>
+11.4 / 1.
+</Egyesito>
+
+<Egyesito literalok={["p(x, g(f(a)), f(x))", "p(f(y), z, y)"]}>
+11.4 / 3.
+</Egyesito>
+
+<Osszefoglalo>
+- Alaprezolúció: változók helyére alaptermek, utána ítéletlogikai rezolúció. Működik, de ki kell találni a helyettesítést.
+- Helyettesítés: $[x_1/t_1]\dots[x_n/t_n]$ balról jobbra. Egyesítő: utána minden literál ugyanaz. mgu: a legkevesebbet lekötő egyesítő.
+- Algoritmus: első eltérés → ha változó és őt nem tartalmazó term, $[x/t]$ mindenhol; különben nem egyesíthető.
+- Nem egyesíthető: két különböző függvényjel/konstans, vagy $x$ és egy $x$-et tartalmazó term.
+</Osszefoglalo>

@@ -1,0 +1,199 @@
+---
+cim: Skolem-alak és klózhalmazok
+osszefoglalo: "Prenex konjunktív és diszjunktív normálforma, az egzisztenciális kvantorok kiküszöbölése Skolem-konstansokkal és -függvényekkel, miért csak a kielégíthetőség marad meg, és a teljes út a formulától a klózhalmazig."
+kulcsszavak: [prenex konjunktív normálforma, prenex diszjunktív normálforma, mag, Skolem-formula, Skolem-alak, skolemizálás, Skolem-konstans, Skolem-függvény, kielégíthetőség-tartó, klóz, klózhalmaz, literálhalmaz, univerzálisan kvantált]
+forras: eloadas07-2026.pdf 34–64. dia · eloadas08-2026.pdf 2–15. dia · gyak07-2026-javitott.pdf
+---
+
+<LogikaTerkep />
+
+A [rezolúció](/logika/rezolucio) klózhalmazokon dolgozik. Kvantormentes formulánál a klózhalmaz egyszerűen a KNF. Kvantorokkal ehhez az kell, hogy **csak univerzális kvantorok** legyenek, mert azok elhagyhatók. Az egzisztenciálisokat a Skolem-alak tünteti el.
+
+## Prenex normálformák
+
+<Definicio>
+Ha egy prenex formula **magja** (a kvantorok utáni kvantormentes rész) KNF-ben van, a formula **prenex konjunktív normálformában** van; ha DNF-ben, **prenex diszjunktív normálformában**.
+</Definicio>
+
+- Prenex KNF: $\forall z \forall u \forall v\big((P(z) \vee Q(x, y)) \wedge P(u) \wedge \neg Q(u, v)\big)$
+- Ugyanez prenex DNF-ben: $\forall z \forall u \forall v\big((P(z) \wedge P(u) \wedge \neg Q(u, v)) \vee (Q(x, y) \wedge P(u) \wedge \neg Q(u, v))\big)$
+
+## Skolem-formula
+
+<Definicio>
+$F$ **Skolem-formula**, ha prenex alakú, és a prefixében **csak univerzális** kvantorok vannak.
+</Definicio>
+
+Az egzisztenciális kvantorok ekvivalens módon **nem** küszöbölhetők ki. Kielégíthetőség szempontjából viszont igen.
+
+### Az ötlet
+
+<Pelda cim="∃x ∀y P(x, y)">
+Egy modellben van egy elem (mondjuk $u_5$), amelyből minden elembe „nyíl megy”. Adjunk neki nevet: legyen $a$ egy **új névkonstans**, amely épp ezt az elemet jelöli.
+
+$$
+\exists x \forall y\, P(x, y) \quad\longrightarrow\quad \forall y\, P(a, y)
+$$
+</Pelda>
+
+<Pelda cim="∀x ∃y P(x, y)">
+Itt minden $x$-hez van egy (akár más és más) $y$. Egyetlen konstans nem elég, de egy **függvény** igen: $f(x)$ legyen egy olyan $y$, amelyre $P(x, y)$ igaz.
+
+$$
+\forall x \exists y\, P(x, y) \quad\longrightarrow\quad \forall x\, P(x, f(x))
+$$
+
+Az $f$ egy **új függvényjel**: választ minden $x$-hez egy megfelelő párt.
+</Pelda>
+
+<Lepesek>
+<Lepes>
+Hozd a formulát prenex alakra.
+</Lepes>
+<Lepes>
+Menj balról jobbra a prefixen. Minden $\exists y$-t törölj, és a magban az $y$ helyére írj $f(x_1, \dots, x_k)$-t, ahol $f$ **új** függvényjel, $x_1, \dots, x_k$ pedig az **előtte álló** univerzális változók.
+</Lepes>
+<Lepes>
+Ha előtte nincs univerzális kvantor ($k = 0$), **új konstanst** írj. Különböző egzisztenciális változókhoz különböző új jelek kellenek.
+</Lepes>
+</Lepesek>
+
+<Pelda cim="az előadásról">
+- $\exists x \exists y \forall z(\dots x \dots y \dots z)$: $x \to a$, $y \to b$.
+- $\forall z \exists x \exists y(\dots x \dots y \dots z)$: $x \to f(z)$, $y \to g(z)$.
+- $\forall x \exists y \forall w \exists z\, (\neg p(x, y) \vee p(z, w))$: $y \to f(x)$, $z \to g(x, w)$, így $\forall x \forall w\,(\neg p(x, f(x)) \vee p(g(x, w), w))$.
+</Pelda>
+
+<Tipp cim="a sorrend számít">
+Ha a prenex alakban választhatsz, hozd ki előre az egzisztenciális kvantorokat: akkor a Skolem-alakban konstans lesz függvény helyett. Az $\exists y \forall x$ sorrendből $y \to a$, a $\forall x \exists y$ sorrendből $y \to f(x)$; mindkettő jó, az első egyszerűbb.
+</Tipp>
+
+### Mi marad meg?
+
+<Tetel>
+Minden $F$ prenex formulához van olyan univerzálisan kvantált $F'$ (Skolem-alak), hogy $F$ pontosan akkor kielégíthető, ha $F'$ kielégíthető. $F$ és $F'$ általában **nem ekvivalens**.
+</Tetel>
+
+Ebből az is következik, hogy $F$ pontosan akkor kielégíthetetlen, ha $F'$ az. A rezolúcióhoz épp ez kell, mert az kielégíthetetlenséget mutat ki.
+
+<Figyelem cim="az érvényesség nem marad meg">
+A gyakorlat diáján az is szerepel, hogy „$F$ logikai törvény $\Leftrightarrow$ $F'$ logikai törvény”. Ez általában **nem igaz**. Az $\exists x \forall y(P(x) \supset P(y))$ érvényes (ha minden elem $P$, bármelyik $x$ jó; ha nem, válassz egy nem-$P$ elemet). A Skolem-alakja, a $\forall y(P(a) \supset P(y))$ viszont nem az: ha $a$ olyan elem, amelyre $P$ igaz, de van nem-$P$ elem, akkor hamis. Ezért érvényességet mindig úgy vizsgálunk, hogy a **tagadást** skolemizáljuk, és annak kielégíthetetlenségét mutatjuk ki.
+</Figyelem>
+
+## Formulák mint klózhalmazok
+
+<Definicio>
+- **Klóz:** literálok diszjunkciója, **literálok halmazaként** írva: $p \vee \neg q \vee p \mapsto \{p, \neg q\}$.
+- **Klózhalmaz:** klózok konjunkciója, a **klózok halmazaként**.
+- Az **üres klóz** jele $\square$. Ez nem kielégíthető (egyetlen literálja sincs, ami igaz lehetne).
+</Definicio>
+
+Mivel halmazok, az ismétlődés eltűnik:
+
+$$
+(p \vee r) \wedge (\neg q \vee \neg p \vee q) \wedge (p \vee \neg p \vee q \vee p \vee \neg p) \wedge (r \vee p) \ \mapsto\ \{\{p, r\}, \{\neg q, \neg p, q\}, \{p, \neg p, q\}\}
+$$
+
+Változókkal a kvantorokat egyszerűen elhagyjuk, mert **mind univerzális**:
+
+$$
+\forall y \forall z\big([p(f(y)) \vee \neg p(g(z)) \vee q(z)] \wedge [\neg q(z) \vee \neg p(g(z)) \vee q(y)]\big) \ \mapsto\ \{\{p(f(y)), \neg p(g(z)), q(z)\}, \{\neg q(z), \neg p(g(z)), q(y)\}\}
+$$
+
+### A teljes út
+
+$$
+\text{formula} \to \text{prenex} \to \text{prenex KNF} \to \text{Skolem-alak (csak } \forall\text{)} \to \text{klózhalmaz}
+$$
+
+<Pelda cim="az előadásról: ∃x ∀y p(x, y) ⊃ ∀y ∃x p(x, y)">
+| lépés | formula |
+|---|---|
+| kötött változók átnevezése | $\exists x \forall y\, p(x, y) \supset \forall w \exists z\, p(z, w)$ |
+| implikáció eltüntetése | $\neg\exists x \forall y\, p(x, y) \vee \forall w \exists z\, p(z, w)$ |
+| tagadás befelé | $\forall x \exists y\, \neg p(x, y) \vee \forall w \exists z\, p(z, w)$ |
+| kvantorok ki | $\forall x \exists y \forall w \exists z\,(\neg p(x, y) \vee p(z, w))$ |
+| mag KNF-re | már az (egyetlen klóz) |
+| Skolem: $y \to f(x)$, $z \to g(x, w)$ | $\forall x \forall w\,(\neg p(x, f(x)) \vee p(g(x, w), w))$ |
+| klózhalmaz | $\{\{\neg p(x, f(x)),\ p(g(x, w), w)\}\}$ |
+</Pelda>
+
+## Feladatok a gyakorlatról
+
+<Feladat cim="8.P.11">
+Adj meg olyan univerzálisan kvantált prenex KNF-et, amely pontosan akkor kielégíthető, mint az eredeti ($a, b, c$ konstans)!
+
+a) $\neg\exists y \forall x(P(x) \supset P(y))$
+
+b) $\exists x \exists y \forall z \exists u \forall v \exists w\, P(x, y, z, u, v, w)$
+
+c) $\forall x P(x, a) \vee \exists y \neg(Q(y) \supset P(b, c))$
+
+<Megoldas>
+a) Tagadás befelé: $\forall y \exists x \neg(P(x) \supset P(y)) \Leftrightarrow \forall y \exists x(P(x) \wedge \neg P(y))$. Skolem: $x \to f(y)$:
+
+$$
+\forall y\,(P(f(y)) \wedge \neg P(y)) \qquad \{\{P(f(y))\}, \{\neg P(y)\}\}
+$$
+
+b) $x$ és $y$ előtt nincs $\forall$: $x \to d$, $y \to e$ (új konstansok, nem $a, b, c$). $u$ előtt $\forall z$ áll: $u \to f(z)$; $w$ előtt $\forall z, \forall v$: $w \to g(z, v)$.
+
+$$
+\forall z \forall v\, P(d, e, z, f(z), v, g(z, v))
+$$
+
+c) $\neg(Q(y) \supset P(b, c)) \Leftrightarrow Q(y) \wedge \neg P(b, c)$. Az $\exists y$-t hozzuk előre: $\exists y \forall x\big(P(x, a) \vee (Q(y) \wedge \neg P(b, c))\big)$. Skolem: $y \to d$, majd a mag KNF-re (disztributivitás):
+
+$$
+\forall x\big((P(x, a) \vee Q(d)) \wedge (P(x, a) \vee \neg P(b, c))\big) \qquad \{\{P(x, a), Q(d)\}, \{P(x, a), \neg P(b, c)\}\}
+$$
+</Megoldas>
+</Feladat>
+
+<Feladat cim="F1 és PRF1">
+Univerzum: tantermek és időpontok. $T(x)$: $x$ tanterem, $G(x)$: $x$ gépterem, $I(x)$: $x$ időpont, $Sz(x, y)$: az $x$ terem szabad az $y$ időpontban, $k$: karácsony. Mit jelentenek a formulák, és mi az univerzálisan kvantált prenex KNF-jük?
+
+a) $\forall x(G(x) \supset Sz(x, k))$
+
+b) $\exists x\big(I(x) \wedge \forall y(G(y) \supset \neg Sz(y, x))\big)$
+
+c) $\forall x\big(T(x) \supset \exists y(I(y) \wedge Sz(x, y))\big)$
+
+d) $\forall x(G(x) \supset T(x)) \wedge \neg\forall x(T(x) \supset G(x))$
+
+<Megoldas>
+a) *Karácsonykor minden gépterem szabad.* Már Skolem-alak: $\{\{\neg G(x), Sz(x, k)\}\}$.
+
+b) *Van olyan időpont, amikor egyik gépterem sem szabad.* Prenex: $\exists x \forall y\big(I(x) \wedge (\neg G(y) \vee \neg Sz(y, x))\big)$, Skolem $x \to a$:
+
+$$
+\{\{I(a)\}, \{\neg G(y), \neg Sz(y, a)\}\}
+$$
+
+c) *Minden tanterem szabad valamikor.* Prenex: $\forall x \exists y\big(\neg T(x) \vee (I(y) \wedge Sz(x, y))\big)$, Skolem $y \to f(x)$, mag KNF-re:
+
+$$
+\{\{\neg T(x), I(f(x))\}, \{\neg T(x), Sz(x, f(x))\}\}
+$$
+
+d) *Minden gépterem tanterem, de nem minden tanterem gépterem.* A második tag: $\exists y(T(y) \wedge \neg G(y))$ (átnevezve). Az $\exists y$-t előre véve, Skolem $y \to b$:
+
+$$
+\{\{\neg G(x), T(x)\}, \{T(b)\}, \{\neg G(b)\}\}
+$$
+</Megoldas>
+</Feladat>
+
+<Kviz
+  kerdes="Mi a ∀x ∃y ∀z ∃w R(x, y, z, w) Skolem-alakja?"
+  valaszok={["∀x ∀z R(x, f(x), z, g(x, z))", "∀x ∀z R(x, a, z, b)", "∀x ∀z R(x, f(x), z, g(z))", "∀x ∀z R(x, f(z), z, g(x))"]}
+  helyes={0}
+  magyarazat="Minden egzisztenciális változó az előtte álló összes univerzális változótól függ: y csak x-től, w x-től és z-től is."
+/>
+
+<Osszefoglalo>
+- Skolem-formula: prenex, csak $\forall$ kvantorokkal. Skolemizálás: $\exists y \to f(x_1, \dots, x_k)$, ahol $x_i$ az előtte álló $\forall$ változók; ha nincs ilyen, új konstans.
+- A Skolem-alak **csak a kielégíthetőséget** őrzi meg, nem ekvivalens. Érvényességhez a tagadást skolemizáld.
+- Klóz = literálhalmaz, klózhalmaz = klózok halmaza; a kvantorok (mind $\forall$) elhagyhatók. $\square$ = üres klóz, kielégíthetetlen.
+- Út: prenex → prenex KNF → Skolem → klózhalmaz.
+</Osszefoglalo>

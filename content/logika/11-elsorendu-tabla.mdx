@@ -1,0 +1,209 @@
+---
+cim: Szemantikus tábla kvantorokkal
+osszefoglalo: "A γ (univerzális) és δ (egzisztenciális) szabály, az öt tanulság (új konstans, minden konstanssal felírni, végtelen ágak), a teljes eljárás U(l)-lel és C(l)-lel, és a gyakorlat elsőrendű feladatai."
+kulcsszavak: [szemantikus tábla, γ szabály, δ szabály, univerzális formula, egzisztenciális formula, paraméter, új konstans, végtelen ág, Boole-kombináció, elsőrendű tábla, ellenpélda]
+forras: eloadas05-2026.pdf 57–84. dia · eloadas06-2026.pdf 2–16. dia · gyak05-2026.pdf 13–20. dia
+---
+
+<LogikaTerkep />
+
+Az [ítéletlogikai táblában](/logika/szemantikus-tabla) minden nem literál formula α vagy β volt. Kvantorokkal két új fajta formula jön: a „mindenre” szóló (γ) és a „van olyan” típusú (δ).
+
+## Könnyű eset: Boole-kombinációk
+
+Ha a kvantoros részformulák **nem függnek egymástól**, kezelhetjük őket betűként. A $(\exists x A(x) \vee \forall x B(x)) \wedge (\neg\exists x A(x) \wedge \neg\forall x B(x))$ ugyanaz a tábla, mint a $(p \vee q) \wedge (\neg p \wedge \neg q)$, ha $p := \exists x A(x)$ és $q := \forall x B(x)$: zárt, tehát kielégíthetetlen. Komplemens pár itt bármely $A$, $\neg A$ lehet, például $\forall x A(x)$ és $\neg\forall x A(x)$.
+
+A $\forall x A(x) \wedge \exists x \neg A(x)$ viszont már nem ilyen: a két rész egymásról szól, betűként kezelve nem látszik az ellentmondás. Ehhez kellenek az új szabályok.
+
+## A γ és a δ szabály
+
+| γ (univerzális) | $\gamma(a)$ |
+|---|---|
+| $\forall x A(x)$ | $A(a)$ |
+| $\neg\exists x A(x)$ | $\neg A(a)$ |
+
+| δ (egzisztenciális) | $\delta(a)$ |
+|---|---|
+| $\exists x A(x)$ | $A(a)$ |
+| $\neg\forall x A(x)$ | $\neg A(a)$ |
+
+- **δ**: „van olyan elem”, ezért adunk neki egy nevet: egy **új** konstanst ($a_1, a_2, \dots$), amely eddig sehol nem szerepelt. A δ formula ezzel elintéződik, kikerül.
+- **γ**: „minden elemre”, ezért bármelyik már ismert konstansra felírhatjuk. A γ formula **megmarad**, mert később újabb konstansokra is fel kell írni.
+- A $\neg\exists$ és $\neg\forall$ közvetlenül szabály, nem kell előbb átírni (de átírhatod: $\neg\forall x A \Leftrightarrow \exists x \neg A$).
+
+<Tipp cim="miért kell új konstans a δ-hoz?">
+A $\exists x \neg Q(x)$ azt mondja, van egy elem, amire $\neg Q$ igaz, de nem tudjuk, melyik. Ha egy már szereplő $a$-t választanánk, többet állítanánk, mint amit tudunk (hogy épp $a$ az). Az új konstans csak annyit mond: „legyen a neve $a_2$”.
+</Tipp>
+
+## Az öt tanulság
+
+Az előadás példákon mutatta meg, mi romlik el, ha nem figyelünk:
+
+1. Az egzisztenciális formulákat **paraméterek** (új konstansok) bevezetésével kezeljük.
+2. **Különböző** egzisztenciális formulákhoz **különböző** paraméter kell.
+3. Az univerzális formulákat az **összes** bevezetett paraméterrel fel kell írni.
+4. Az ágak **nem feltétlenül végesek**.
+5. Figyelni kell a szabályok **sorrendjére** is (minden formulára sor kerüljön).
+
+<Pelda cim="érvényes formula: ∀x(P(x) ⊃ Q(x)) ⊃ (∀x P(x) ⊃ ∀x Q(x))">
+A tagadás táblája:
+
+1. $\neg\big(\forall x(P(x) \supset Q(x)) \supset (\forall x P(x) \supset \forall x Q(x))\big)$
+2. α: $\forall x(P(x) \supset Q(x))$, $\neg(\forall x P(x) \supset \forall x Q(x))$
+3. α: $\forall x(P(x) \supset Q(x))$, $\forall x P(x)$, $\neg\forall x Q(x)$
+4. δ ($a$ új): $\forall x(P(x) \supset Q(x))$, $\forall x P(x)$, $\neg Q(a)$
+5. γ ($a$): $P(a)$ is bekerül
+6. γ ($a$): $P(a) \supset Q(a)$ is bekerül
+7. β a $P(a) \supset Q(a)$-ra:
+   - $\neg P(a)$ — **zárt** ($P(a)$)
+   - $Q(a)$ — **zárt** ($\neg Q(a)$)
+
+Zárt, tehát az eredeti formula érvényes.
+</Pelda>
+
+<Pelda cim="nem érvényes: ∀x(P(x) ∨ Q(x)) ⊃ ∀x P(x) ∨ ∀x Q(x)">
+A tagadás: α, α után $\forall x(P(x) \vee Q(x))$, $\neg\forall x P(x)$, $\neg\forall x Q(x)$.
+
+**Hibás** tábla: mindkét δ-hoz ugyanazt az $a_1$-et használjuk, így $\neg P(a_1)$, $\neg Q(a_1)$, és a γ-val kapott $P(a_1) \vee Q(a_1)$ mindkét ága zárul. Ez a 2. tanulság megsértése.
+
+**Helyesen**: δ: $\neg Q(a_1)$, δ: $\neg P(a_2)$, γ mindkettővel: $P(a_1) \vee Q(a_1)$ és $P(a_2) \vee Q(a_2)$.
+
+- β a $P(a_2) \vee Q(a_2)$-re:
+  - $P(a_2)$ — **zárt** ($\neg P(a_2)$)
+  - $Q(a_2)$ — β a $P(a_1) \vee Q(a_1)$-re:
+    - $P(a_1)$ — **nyitott**
+    - $Q(a_1)$ — **zárt** ($\neg Q(a_1)$)
+
+A nyitott ág egy ellenpélda: $U = \{a_1, a_2\}$, $P(a_1)$ igaz, $P(a_2)$ hamis, $Q(a_1)$ hamis, $Q(a_2)$ igaz. Itt minden elem $P$ vagy $Q$, de nem mind $P$, és nem mind $Q$.
+</Pelda>
+
+### Végtelen ágak
+
+- $\forall x \exists y\, p(x, y)$: γ ($a_1$): $\exists y\, p(a_1, y)$; δ: $p(a_1, a_2)$; γ ($a_2$): $\exists y\, p(a_2, y)$; δ: $p(a_2, a_3)$, és így tovább, **a végtelenségig**. Az ág nyitott (a formula kielégíthető, például a természetes számokon a „kisebb” relációval).
+- $\forall x\, p(a, x)$: γ ($a$): $p(a, a)$. Új konstans nem jön, a γ újbóli alkalmazása semmit nem változtat: az ág véget ér, **nyitott**.
+- $\forall x \exists y\, p(x, y) \wedge \forall x(q(x) \wedge \neg q(x))$: ha csak az első részt bontjuk, végtelen ágat kapunk, pedig a második rész azonnal zárna. Ezért kell minden formulára sort keríteni.
+
+## Az eljárás
+
+A tábla minden $\ell$ csúcsához tartozik $U(\ell)$, a formulák halmaza, és $C(\ell)$, az eddigi konstansok halmaza. Kezdetben $U = \{\Phi\}$, $C$ pedig a $\Phi$-ben szereplő konstansok (ha nincs ilyen, az első γ hoz egy újat).
+
+<Lepesek>
+<Lepes>
+Ha $U(\ell)$-ben van komplemens pár, $\ell$ **zárt**.
+</Lepes>
+<Lepes>
+Ha nincs, és van α, β vagy δ formula: bontsd fel. δ-nál $a'$ új konstans: $U(\ell') = U(\ell) - \{A\} \cup \{\delta(a')\}$, $C(\ell') = C(\ell) \cup \{a'\}$.
+</Lepes>
+<Lepes>
+Ha csak γ formulák maradtak: írd fel mindet az összes konstanssal, $U(\ell') = U(\ell) \cup \{\gamma(c) : c \in C(\ell)\}$. Ha ez semmi újat nem ad, $\ell$ **nyitott**.
+</Lepes>
+</Lepesek>
+
+Egy ág **zárt**, ha zárt levélben végződik, és **nyitott**, ha nyitott levélben végződik **vagy végtelen**. A helyesség és teljesség itt is érvényes: a formula pontosan akkor kielégíthetetlen, ha a tábla zárt.
+
+| | ítéletlogika (nulladrend) | elsőrendű logika |
+|---|---|---|
+| az ág nyitott, ha | nincs komplemens pár | nincs komplemens pár, **vagy végtelen** az ág |
+| eldönti-e mindig? | igen, véges sok lépésben: **eldöntési eljárás** | érvényes formulánál igen, de kielégíthető, nem érvényes formulánál végtelen lehet |
+
+## Próbáld ki
+
+<TablaEpito elsorendu formula="¬(∃x ∀y Q(x, y) ⊃ ∀y ∃x Q(x, y))">
+7.P.5 (c): logikai törvény-e $\exists x \forall y\, Q(x, y) \supset \forall y \exists x\, Q(x, y)$? Építsd fel a tagadás tábláját! (Tipp: előbb a két δ, utána a két γ.)
+</TablaEpito>
+
+## Feladatok a gyakorlatról
+
+<Feladat cim="7.P.5 (c)">
+Logikai törvény-e: $\exists x \forall y\, Q(x, y) \supset \forall y \exists x\, Q(x, y)$?
+
+<Megoldas>
+A tagadás: α: $\exists x \forall y\, Q(x, y)$ és $\neg\forall y \exists x\, Q(x, y)$.
+
+1. δ ($a_1$): $\forall y\, Q(a_1, y)$
+2. δ ($a_2$): $\neg\exists x\, Q(x, a_2)$
+3. γ: $\forall y\, Q(a_1, y)$-ból $a_2$-vel: $Q(a_1, a_2)$
+4. γ: $\neg\exists x\, Q(x, a_2)$-ből $a_1$-gyel: $\neg Q(a_1, a_2)$ — **zárt**
+
+Zárt, tehát **logikai törvény**. („Ha van valaki, aki mindenkit szeret, akkor mindenkit szeret valaki.” A megfordítása nem törvény!)
+</Megoldas>
+</Feladat>
+
+<Feladat cim="7.P.5 (e)">
+Logikai törvény-e: $\forall x P(x) \vee \exists x R(x) \supset \forall x(P(x) \vee R(x))$?
+
+<Megoldas>
+A $\vee$ erősebben köt, mint a $\supset$: az előtag $\forall x P(x) \vee \exists x R(x)$. A tagadás: α: $\forall x P(x) \vee \exists x R(x)$, $\neg\forall x(P(x) \vee R(x))$.
+
+1. δ ($a_1$): $\neg(P(a_1) \vee R(a_1))$, α: $\neg P(a_1)$, $\neg R(a_1)$
+2. β az előtagra:
+   - $\forall x P(x)$ — γ ($a_1$): $P(a_1)$ — **zárt**
+   - $\exists x R(x)$ — δ ($a_2$): $R(a_2)$ — **nyitott** (nincs több felbontható formula)
+
+**Nem logikai törvény.** Ellenpélda a nyitott ágból: $U = \{a_1, a_2\}$, $P$ sehol sem igaz, $R(a_2)$ igaz, $R(a_1)$ hamis. Az előtag igaz (van $R$), de $a_1$ se nem $P$, se nem $R$.
+</Megoldas>
+</Feladat>
+
+<Feladat cim="7.P.17 (m)">
+Helyes-e? *A bizottság minden tagja gazdag és republikánus. A bizottság néhány tagja öreg. Tehát vannak öreg republikánusok.*
+
+<Megoldas>
+$B(x)$: bizottsági tag, $G(x)$: gazdag, $R(x)$: republikánus, $O(x)$: öreg.
+
+$$
+\forall x(B(x) \supset G(x) \wedge R(x)),\ \exists x(B(x) \wedge O(x)) \models \exists x(O(x) \wedge R(x))
+$$
+
+Gyökér: a két premissza és $\neg\exists x(O(x) \wedge R(x))$.
+
+1. δ ($a_1$): $B(a_1) \wedge O(a_1)$, α: $B(a_1)$, $O(a_1)$
+2. γ ($a_1$): $B(a_1) \supset G(a_1) \wedge R(a_1)$ és $\neg(O(a_1) \wedge R(a_1))$
+3. β az implikációra: $\neg B(a_1)$ — **zárt**; $G(a_1) \wedge R(a_1)$, α: $G(a_1)$, $R(a_1)$:
+   - β a $\neg(O(a_1) \wedge R(a_1))$-re: $\neg O(a_1)$ — **zárt**; $\neg R(a_1)$ — **zárt**
+
+**Helyes.**
+</Megoldas>
+</Feladat>
+
+<Feladat cim="7.P.17 (g)">
+Helyes-e? *Csak azok a hallgatók tanulnak logikát, akik vagy matematikát, vagy informatikát tanulnak. Van olyan hallgató, aki matematikát ugyan nem, de logikát tanul. Tehát van, aki informatikát tanul, de matematikát nem.* (Az univerzum a hallgatók halmaza.)
+
+<Megoldas>
+$L, M, I$: logikát, matematikát, informatikát tanul. A „csak akkor, ha” miatt a logika az előtag:
+
+$$
+\forall x(L(x) \supset M(x) \vee I(x)),\ \exists x(\neg M(x) \wedge L(x)) \models \exists x(I(x) \wedge \neg M(x))
+$$
+
+1. δ ($a_1$): $\neg M(a_1)$, $L(a_1)$
+2. γ ($a_1$): $L(a_1) \supset M(a_1) \vee I(a_1)$ és $\neg(I(a_1) \wedge \neg M(a_1))$
+3. β: $\neg L(a_1)$ — **zárt**; $M(a_1) \vee I(a_1)$ — β: $M(a_1)$ — **zárt**; $I(a_1)$:
+   - β a $\neg(I(a_1) \wedge \neg M(a_1))$-re: $\neg I(a_1)$ — **zárt**; $\neg\neg M(a_1)$, azaz $M(a_1)$ — **zárt**
+
+**Helyes.** (A „vagy… vagy” itt megengedő vagy; kizáró vagy-gyal is helyes maradna.)
+</Megoldas>
+</Feladat>
+
+<Feladat cim="7.P.17 (a tesztes példa)">
+Helyes-e? *Egy teszt csak akkor sikeres, ha az elvárt kimenetet adja, és az összes altesztje sikeres. Tehát ha $T_1$ altesztje a $T$ tesztnek és $T$ sikeres, akkor $T_1$ is sikeres.*
+
+<Megoldas>
+$S(x)$: $x$ sikeres, $K(x)$: az elvárt kimenetet adja, $A(y, x)$: $y$ altesztje $x$-nek; $t$, $t_1$ nevek.
+
+$$
+\forall x\big(S(x) \supset K(x) \wedge \forall y(A(y, x) \supset S(y))\big) \models A(t_1, t) \wedge S(t) \supset S(t_1)
+$$
+
+A konklúzió tagadása α után: $A(t_1, t)$, $S(t)$, $\neg S(t_1)$. γ ($t$) a premisszára: $S(t) \supset K(t) \wedge \forall y(A(y, t) \supset S(y))$. β: $\neg S(t)$ — **zárt**; a másik ágon α: $K(t)$, $\forall y(A(y, t) \supset S(y))$; γ ($t_1$): $A(t_1, t) \supset S(t_1)$; β: $\neg A(t_1, t)$ — **zárt**, $S(t_1)$ — **zárt**.
+
+**Helyes.**
+</Megoldas>
+</Feladat>
+
+<Osszefoglalo>
+- **γ**: $\forall x A$, $\neg\exists x A$. Bármely (minden) meglévő konstansra felírjuk, a formula **marad**.
+- **δ**: $\exists x A$, $\neg\forall x A$. **Új** konstanssal írjuk fel, a formula **kikerül**. Minden δ-hoz másik új konstans.
+- Sorrend: komplemens pár → α, β, δ → végül γ minden konstanssal. Ha a γ már nem ad újat, az ág nyitott.
+- Elsőrendben az ág végtelen is lehet (nyitottnak számít); a módszer helyes és teljes, de nem mindig áll meg.
+- Nyitott ágból ellenpélda: az univerzum a konstansok halmaza, a literálok adják a relációkat.
+</Osszefoglalo>
